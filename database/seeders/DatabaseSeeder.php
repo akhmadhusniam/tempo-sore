@@ -18,13 +18,19 @@ class DatabaseSeeder extends Seeder
             User::forceCreate(['name' => 'Pembeli', 'email' => 'pembeli@example.com', 'password' => 'password', 'email_verified_at' => now(), 'role' => 'customer']);
         }
 
-        // nama warna => [warna kain, warna aksen, latar]
+        // nama warna => [warna kain, warna aksen]
         $palette = [
-            'Hijau' => ['#23573f', '#f26b38', '#dfe8dc'],
-            'Senja' => ['#f26b38', '#fbe3c8', '#f8dfcf'],
-            'Gading' => ['#f3ecd9', '#23573f', '#cfd9cb'],
-            'Hitam' => ['#1d1f1e', '#f26b38', '#dcdcd4'],
-            'Biru' => ['#35548f', '#f3ecd9', '#d9e0ec'],
+            'Hijau' => ['#2c6b57', '#dcf04a'],
+            'Senja' => ['#ee6c3f', '#f7f3ea'],
+            'Gading' => ['#f1ebdd', '#1b5fae'],
+            'Hitam' => ['#22262b', '#dcf04a'],
+            'Biru' => ['#2b4a86', '#f1ebdd'],
+        ];
+
+        $sessions = [
+            'Lari' => ['16.30', 'Putaran pertama selagi masih terang'],
+            'Lapangan' => ['17.30', 'Padel dan tenis saat lampu mulai menyala'],
+            'Santai' => ['18.30', 'Ganti baju, pesan kopi, bahas skor'],
         ];
 
         $catalog = [
@@ -39,7 +45,7 @@ class DatabaseSeeder extends Seeder
                 ['Celana Pendek Servis', 219000, 'shorts', ['Gading', 'Hijau'], 'Celana lapangan dengan saku dalam dan bahan yang lentur ke empat arah.'],
             ],
             'Santai' => [
-                ['Kaos Boxy Selepas Main', 179000, 'boxy', ['Hitam', 'Gading'], 'Kaos katun tebal berpotongan boxy dengan grafis matahari sore. Untuk ngopi setelah main.'],
+                ['Kaos Boxy Selepas Main', 179000, 'boxy', ['Hitam', 'Gading'], 'Kaos katun tebal berpotongan boxy dengan grafis garis lapangan. Untuk ngopi setelah main.'],
                 ['Crewneck Jeda', 329000, 'crew', ['Biru', 'Senja'], 'Crewneck katun yang lembut di dalam, pas untuk turun dari motor saat angin sore mulai dingin.'],
                 ['Windbreaker Senja', 429000, 'jacket', ['Hijau', 'Hitam'], 'Jaket tipis penahan angin yang bisa dilipat ke dalam sakunya sendiri.'],
             ],
@@ -47,7 +53,7 @@ class DatabaseSeeder extends Seeder
 
         $number = 0;
         foreach ($catalog as $categoryName => $products) {
-            $category = Category::create(['name' => $categoryName, 'slug' => Str::slug($categoryName)]);
+            $category = Category::create(['name' => $categoryName, 'slug' => Str::slug($categoryName), 'starts_at' => $sessions[$categoryName][0], 'tagline' => $sessions[$categoryName][1]]);
 
             foreach ($products as [$name, $price, $shape, $colors, $description]) {
                 $product = $category->products()->create([
@@ -61,7 +67,7 @@ class DatabaseSeeder extends Seeder
                 foreach ($colors as $colorIndex => $color) {
                     $path = 'products/'.$product->slug.'-'.Str::slug($color).'.svg';
                     Storage::disk('public')->put($path, GarmentArt::svg($shape, ...$palette[$color]));
-                    $product->images()->create(['path' => $path, 'alt_text' => "$name warna $color", 'sort_order' => $colorIndex]);
+                    $product->images()->create(['path' => $path, 'alt_text' => "$name warna $color", 'color' => $color, 'sort_order' => $colorIndex]);
 
                     foreach (['S', 'M', 'L', 'XL'] as $sizeIndex => $size) {
                         $product->variants()->create([

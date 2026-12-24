@@ -61,7 +61,7 @@ class OrderController extends Controller
     {
         $order = $this->find($request, $order);
 
-        return $order->transition('shipped', 'completed')
+        return $order->transition('shipped', 'completed', ['completed_at' => now()])
             ? redirect()->route('orders.show', $order)->with('status', 'Pesanan selesai. Selamat dipakai!')
             : redirect()->route('orders.show', $order)->withErrors('Pesanan ini belum dikirim atau sudah selesai.');
     }

@@ -1,60 +1,105 @@
 @props(['title', 'heading' => true])
+@php($sessions = \App\Models\Category::scheduled()->get())
+@php($cartCount = auth()->check() ? (int) auth()->user()->cartItems()->sum('quantity') : 0)
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} | {{ config('app.name') }}</title>
-    <meta name="description" content="Tempo Sore, pakaian olahraga untuk lari, padel, tenis, dan ngopi setelahnya.">
-    <meta name="theme-color" content="#143528">
+    <meta name="description" content="Tempo Sore, pakaian untuk lari, padel, tenis, dan ngopi setelahnya.">
+    <meta name="theme-color" content="#0d3263">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    @vite('resources/css/app.css')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col">
     <a href="#isi" class="sr-only focus:not-sr-only focus:p-3">Langsung ke isi</a>
-    <header class="bg-court-dark text-white">
-        <nav aria-label="Utama" class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3">
-            <a href="{{ route('home') }}" class="display mr-auto flex min-h-11 items-center gap-2 text-xl">
-                <svg viewBox="0 0 32 20" class="w-8" aria-hidden="true"><path d="M4 12a12 12 0 0 1 24 0Z" fill="#f26b38"/><path d="M0 14.5h32M3 18.5h26" stroke="#fff" stroke-width="2"/></svg>
-                {{ config('app.name') }}
+    <header class="relative z-30 border-b border-line bg-white">
+        <div class="wrap flex h-16 items-center gap-2">
+            <a href="{{ route('home') }}" class="mr-auto flex min-h-11 items-center gap-2.5 lg:mr-8">
+                <x-logo />
             </a>
-            <div class="flex flex-wrap items-center gap-x-5">
-                <a href="{{ route('products.index') }}" class="py-2 hover:underline">Produk</a>
-                @auth
-                    @can('admin')
-                        <a href="{{ route('admin.dashboard') }}" class="py-2 hover:underline">Admin</a>
-                    @endcan
-                    <a href="{{ route('orders.index') }}" class="py-2 hover:underline">Pesanan</a>
-                    <a href="{{ route('addresses.index') }}" class="py-2 hover:underline">Alamat</a>
-                    <a href="{{ route('cart.index') }}" class="py-2 hover:underline">Keranjang ({{ auth()->user()->cartItems()->sum('quantity') }})</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button class="py-2 hover:underline">Keluar</button>
-                    </form>
-                @else
-                    <a href="{{ route('login') }}" class="py-2 hover:underline">Masuk</a>
-                    <a href="{{ route('register') }}" class="py-2 hover:underline">Daftar</a>
-                @endauth
-            </div>
-        </nav>
+            <nav aria-label="Jadwal" class="mr-auto hidden items-center gap-1 lg:flex">
+                @foreach ($sessions as $session)
+                    <a href="{{ route('products.index', ['kategori' => $session->slug]) }}" class="flex min-h-11 items-center gap-2 rounded-lg px-3 transition-colors hover:bg-mist">
+                        @if ($session->starts_at)
+                            <span class="clock text-lg text-court">{{ $session->starts_at }}</span>
+                        @endif
+                        <span class="font-medium">{{ $session->name }}</span>
+                    </a>
+                @endforeach
+                <a href="{{ route('products.index') }}" class="flex min-h-11 items-center rounded-lg px-3 font-medium transition-colors hover:bg-mist">Semua</a>
+            </nav>
+            <a href="{{ route('products.index') }}#q" class="hidden size-11 items-center justify-center rounded-lg transition-colors hover:bg-mist lg:flex" aria-label="Cari produk"><x-icon name="search" /></a>
+            @auth
+                <details class="relative hidden lg:block">
+                    <summary class="flex min-h-11 list-none items-center gap-2 rounded-lg px-3 transition-colors hover:bg-mist">
+                        <x-icon name="user" /><span class="max-w-32 truncate font-medium">{{ auth()->user()->name }}</span><x-icon name="chevron" class="!size-4 text-muted" />
+                    </summary>
+                    <div class="absolute right-0 mt-2 w-52 rounded-xl bg-white p-2 shadow-[0_8px_24px_rgba(16,27,44,0.12)] ring-1 ring-line">
+                        <x-account-links />
+                    </div>
+                </details>
+            @else
+                <a href="{{ route('login') }}" class="hidden min-h-11 items-center rounded-lg px-3 font-medium transition-colors hover:bg-mist lg:flex">Masuk</a>
+            @endauth
+            <a href="{{ route('cart.index') }}" class="flex min-h-11 items-center gap-2 rounded-lg px-3 font-medium transition-colors hover:bg-mist">
+                <x-icon name="bag" /><span class="sr-only sm:not-sr-only">Keranjang</span>
+                @if ($cartCount)
+                    <span class="min-w-6 rounded-md bg-ball px-1.5 text-center text-sm font-semibold tabular-nums">{{ $cartCount }}</span>
+                @endif
+            </a>
+            <details class="lg:hidden">
+                <summary class="flex size-11 list-none items-center justify-center rounded-lg hover:bg-mist" aria-label="Menu"><x-icon name="menu" class="!size-5" /></summary>
+                <div class="absolute inset-x-0 top-full border-b border-line bg-white px-4 pt-2 pb-5 shadow-[0_8px_24px_rgba(16,27,44,0.12)]">
+                    <nav aria-label="Menu">
+                        @foreach ($sessions as $session)
+                            <a href="{{ route('products.index', ['kategori' => $session->slug]) }}" class="flex items-baseline gap-4 border-b border-line py-3">
+                                <span class="clock w-16 text-3xl text-court">{{ $session->starts_at }}</span><span class="text-lg font-medium">{{ $session->name }}</span>
+                            </a>
+                        @endforeach
+                        <a href="{{ route('products.index') }}" class="mb-3 block py-3 text-lg font-medium">Semua produk</a>
+                    </nav>
+                    @auth
+                        <x-account-links />
+                    @else
+                        <div class="grid grid-cols-2 gap-3">
+                            <a href="{{ route('login') }}" class="btn">Masuk</a>
+                            <a href="{{ route('register') }}" class="btn btn-line">Daftar</a>
+                        </div>
+                    @endauth
+                </div>
+            </details>
+        </div>
     </header>
     @if (session('status'))
-        <p role="status" class="bg-[#dfe8dc] px-4 py-3 text-center font-medium">{{ session('status') }}</p>
+        <p role="status" class="flex items-center justify-center gap-2 bg-ball px-4 py-3 text-center font-medium"><x-icon name="check" />{{ session('status') }}</p>
     @endif
     <main id="isi" class="w-full grow">
         @if ($heading)
-            <div class="mx-auto max-w-6xl px-4 py-10">
-                <h1 class="mb-8 text-3xl sm:text-4xl">{{ $title }}</h1>
+            <div class="wrap pt-10 pb-24 sm:pt-14">
+                <h1 class="mb-8 text-4xl sm:text-5xl">{{ $title }}</h1>
                 {{ $slot }}
             </div>
         @else
             {{ $slot }}
         @endif
     </main>
-    <footer class="bg-court-dark text-white">
-        <div class="mx-auto flex max-w-6xl flex-wrap justify-between gap-4 px-4 py-8">
-            <p class="display text-lg">Gerak dulu, ngopi kemudian.</p>
-            <p>&copy; {{ date('Y') }} {{ config('app.name') }}</p>
+    <footer class="on-court bg-court-deep text-white">
+        <div class="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
+            <div>
+                <p class="font-board text-4xl leading-none font-semibold">Gerak dulu,<br>ngopi kemudian</p>
+                <p class="mt-6 text-sm text-white/70">&copy; {{ date('Y') }} {{ config('app.name') }}</p>
+            </div>
+            <ul class="space-y-1">
+                @foreach ($sessions as $session)
+                    <li><a href="{{ route('products.index', ['kategori' => $session->slug]) }}" class="inline-flex min-h-9 items-baseline gap-3 hover:underline"><span class="clock w-12 text-xl text-ball">{{ $session->starts_at }}</span>{{ $session->name }}</a></li>
+                @endforeach
+            </ul>
+            <dl class="space-y-4 text-[15px]">
+                <div><dt class="text-white/70">Ongkos kirim</dt><dd>@rupiah(config('shop.shipping_cost')), sama ke semua alamat</dd></div>
+                <div><dt class="text-white/70">Batas pembayaran</dt><dd>{{ config('shop.payment_hours') }} jam sejak pesanan dibuat</dd></div>
+            </dl>
         </div>
     </footer>
 </body>

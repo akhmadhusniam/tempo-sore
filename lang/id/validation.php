@@ -41,6 +41,8 @@ return [
         'color' => 'warna',
         'stock' => 'stok',
         'adjustment' => 'perubahan stok',
+        'starts_at' => 'jam (contoh 16.30)',
+        'tagline' => 'keterangan',
         'image' => 'foto',
         'alt_text' => 'keterangan foto',
         'courier' => 'kurir',

@@ -24,12 +24,12 @@ class Order extends Model
 
     protected $fillable = [
         'order_number', 'status', 'recipient_name', 'phone', 'shipping_address',
-        'subtotal', 'shipping_cost', 'total', 'courier', 'tracking_number', 'expires_at', 'paid_at',
+        'subtotal', 'shipping_cost', 'total', 'courier', 'tracking_number', 'expires_at', 'paid_at', 'shipped_at', 'completed_at',
     ];
 
     protected function casts(): array
     {
-        return ['expires_at' => 'datetime', 'paid_at' => 'datetime'];
+        return ['expires_at' => 'datetime', 'paid_at' => 'datetime', 'shipped_at' => 'datetime', 'completed_at' => 'datetime'];
     }
 
     public function getRouteKeyName(): string

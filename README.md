@@ -9,8 +9,8 @@ Stack: Laravel 12, Blade, Tailwind CSS 4, MySQL/MariaDB, Midtrans Snap (mode san
 
 ## Fitur
 
-- **Pembeli:** katalog dengan pencarian dan kategori, stok per ukuran dan warna, keranjang, alamat, checkout, pembayaran, riwayat pesanan.
-- **Admin:** produk, varian, foto, stok, kategori, pengiriman, omzet bulanan, stok menipis, dan pesanan yang perlu refund.
+- **Pembeli:** katalog dengan pencarian dan kategori, stok per ukuran dan warna, keranjang, alamat, checkout, pembayaran, riwayat pesanan dengan jam setiap tahap.
+- **Admin:** produk, varian, foto, stok, kategori dan jamnya, pengiriman, omzet bulanan, grafik penjualan 30 hari, stok menipis, dan pesanan yang perlu refund.
 
 ## Masalah yang diselesaikan
 
@@ -18,6 +18,12 @@ Stack: Laravel 12, Blade, Tailwind CSS 4, MySQL/MariaDB, Midtrans Snap (mode san
 - **Klik ganda.** Checkout dari pembeli yang sama diproses bergantian, jadi hanya satu pesanan yang terbentuk.
 - **Webhook palsu, berulang, atau tidak berurutan.** Signature dan nominal diperiksa, dan status lama tidak menimpa pembayaran yang sudah diterima. Lihat `app/Http/Controllers/MidtransWebhookController.php`.
 - **Pembayaran yang telat masuk.** Pesanan tetap tertutup karena stoknya sudah kembali, lalu ditandai perlu refund.
+
+## Desain
+
+Toko disusun seperti jadwal sore: 16.30 Lari, 17.30 Lapangan, 18.30 Santai. Jam dan garis lapangan muncul lagi di menu, katalog, dan tahap pesanan. Warna serta huruf diatur di `resources/css/app.css`, sedangkan jam setiap kategori diatur lewat admin.
+
+Gambar produk awal adalah ilustrasi SVG dari `database/seeders/GarmentArt.php`. Foto yang diunggah lewat admin otomatis mengisi penuh bingkainya. Angka panduan ukuran ada di `config/shop.php`.
 
 ## Menjalankan di lokal
 

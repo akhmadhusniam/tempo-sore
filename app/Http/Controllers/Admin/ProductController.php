@@ -15,7 +15,7 @@ class ProductController extends Controller
     public function index(): View
     {
         return view('admin.products.index', [
-            'products' => Product::with('category')->withSum('variants', 'stock')->latest('id')->paginate(20),
+            'products' => Product::with('category', 'images')->withSum('variants', 'stock')->latest('id')->paginate(20),
         ]);
     }
 

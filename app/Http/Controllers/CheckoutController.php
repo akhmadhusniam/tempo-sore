@@ -11,7 +11,7 @@ class CheckoutController extends Controller
 {
     public function create(Request $request): View|RedirectResponse
     {
-        $items = $request->user()->cartItems()->with('variant.product')->orderBy('id')->get();
+        $items = $request->user()->cartItems()->with('variant.product.images')->orderBy('id')->get();
 
         if ($items->isEmpty()) {
             return redirect()->route('cart.index');

@@ -1,48 +1,90 @@
 <x-admin :title="$product->exists ? $product->name : 'Tambah produk'">
+    @if ($product->exists && $product->is_active)
+        <x-slot:actions><a href="{{ route('products.show', $product) }}" class="btn btn-line">Lihat di toko</a></x-slot:actions>
+    @endif
     <x-errors />
-    <form method="POST" action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}" class="grid max-w-2xl gap-4 sm:grid-cols-2">
-        @csrf
+    <div class="grid items-start gap-6 xl:grid-cols-[1.5fr_1fr]">
+        <form method="POST" action="{{ $product->exists ? route('admin.products.update', $product) : route('admin.products.store') }}" class="panel grid gap-5 sm:grid-cols-2">
+            @csrf
+            @if ($product->exists)
+                @method('PUT')
+            @endif
+            <div class="sm:col-span-2"><x-field name="name" label="Nama produk" :value="$product->name" maxlength="200" /></div>
+            <div>
+                <label for="category_id" class="mb-1.5 block font-medium">Kategori</label>
+                <select id="category_id" name="category_id" required class="input">
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" @selected(old('category_id', $product->category_id) == $category->id)>{{ $category->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <x-field name="price" label="Harga (rupiah, tanpa titik)" type="number" min="0" :value="$product->price" />
+            <div class="sm:col-span-2">
+                <label for="description" class="mb-1.5 block font-medium">Deskripsi</label>
+                <textarea id="description" name="description" rows="4" maxlength="5000" required class="input">{{ old('description', $product->description) }}</textarea>
+            </div>
+            <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="is_active" value="1" class="size-4 accent-court" @checked(old('_token') ? old('is_active') : $product->is_active)> Tampilkan di toko</label>
+            <button class="btn sm:justify-self-end">Simpan produk</button>
+        </form>
+
         @if ($product->exists)
-            @method('PUT')
+            <section class="panel" aria-labelledby="foto">
+                <h2 id="foto" class="mb-4 text-2xl">Foto</h2>
+                <ul class="mb-5 grid grid-cols-3 gap-3">
+                    @foreach ($product->images as $image)
+                        <li>
+                            <x-product-image :$image :shadow="false" class="aspect-4/5 rounded-lg" />
+                            <div class="flex items-center justify-between text-sm">
+                                <span class="text-soft">{{ $image->color }}</span>
+                                <form method="POST" action="{{ route('admin.images.destroy', $image) }}" onsubmit="return confirm('Hapus foto ini?')">
+                                    @csrf @method('DELETE')
+                                    <button class="link min-h-11 text-soft" aria-label="Hapus foto {{ $image->alt_text }}">Hapus</button>
+                                </form>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+                <form method="POST" action="{{ route('admin.images.store', $product) }}" enctype="multipart/form-data" class="grid gap-4 border-t border-line pt-5">
+                    @csrf
+                    <x-field name="image" label="Unggah foto" type="file" accept="image/jpeg,image/png,image/webp" hint="JPG, PNG, atau WebP, maksimal 2 MB" />
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="foto-warna" class="mb-1.5 block font-medium">Untuk warna</label>
+                            <select id="foto-warna" name="color" class="input">
+                                <option value="">Semua warna</option>
+                                @foreach ($product->variants->pluck('color')->unique() as $color)
+                                    <option @selected(old('alt_text') && old('color') === $color)>{{ $color }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <x-field name="alt_text" label="Keterangan foto" maxlength="200" />
+                    </div>
+                    <button class="btn btn-line">Unggah</button>
+                </form>
+            </section>
         @endif
-        <div class="sm:col-span-2"><x-field name="name" label="Nama produk" :value="$product->name" maxlength="200" /></div>
-        <div>
-            <label for="category_id" class="mb-1 block font-medium">Kategori</label>
-            <select id="category_id" name="category_id" required class="input">
-                @foreach ($categories as $category)
-                    <option value="{{ $category->id }}" @selected(old('category_id', $product->category_id) == $category->id)>{{ $category->name }}</option>
-                @endforeach
-            </select>
-        </div>
-        <x-field name="price" label="Harga (rupiah, tanpa titik)" type="number" min="0" :value="$product->price" />
-        <div class="sm:col-span-2">
-            <label for="description" class="mb-1 block font-medium">Deskripsi</label>
-            <textarea id="description" name="description" rows="5" maxlength="5000" required class="input">{{ old('description', $product->description) }}</textarea>
-        </div>
-        <label class="flex items-center gap-2 sm:col-span-2"><input type="checkbox" name="is_active" value="1" class="size-4 accent-court" @checked(old('_token') ? old('is_active') : $product->is_active)> Tampilkan di toko</label>
-        <div class="sm:col-span-2"><button class="btn">Simpan produk</button></div>
-    </form>
+    </div>
 
     @if ($product->exists)
-        <section class="mt-12">
-            <h2 class="mb-4 text-xl">Varian dan stok</h2>
+        <section id="varian" class="mt-6 overflow-hidden rounded-xl bg-white ring-1 ring-line" aria-labelledby="judul-varian">
+            <h2 id="judul-varian" class="px-4 pt-5 pb-3 text-2xl">Varian dan stok</h2>
             @if ($product->variants->isNotEmpty())
                 <div class="overflow-x-auto">
                     <table class="table">
-                        <thead><tr><th scope="col">Warna</th><th scope="col">Ukuran</th><th scope="col">SKU</th><th scope="col">Stok</th><th scope="col">Tambah atau kurangi stok</th></tr></thead>
+                        <thead><tr><th scope="col">Warna</th><th scope="col">Ukuran</th><th scope="col">SKU</th><th scope="col" class="num">Stok</th><th scope="col">Tambah atau kurangi</th></tr></thead>
                         <tbody>
                             @foreach ($product->variants as $variant)
                                 <tr>
                                     <td>{{ $variant->color }}</td>
-                                    <td>{{ $variant->size }}</td>
-                                    <td>{{ $variant->sku }}</td>
-                                    <td class="tabular-nums">{{ $variant->stock }}</td>
-                                    <td>
+                                    <td class="font-medium">{{ $variant->size }}</td>
+                                    <td class="text-soft">{{ $variant->sku }}</td>
+                                    <td @class(['num font-medium', 'text-bad' => ! $variant->stock])>{{ $variant->stock }}</td>
+                                    <td class="!py-1.5">
                                         <form method="POST" action="{{ route('admin.variants.update', $variant) }}" class="flex items-center gap-3">
                                             @csrf @method('PATCH')
-                                            <input type="number" name="adjustment" placeholder="+10 / -2" aria-label="Perubahan stok {{ $variant->sku }}" class="input !w-28">
-                                            <label class="flex items-center gap-2"><input type="checkbox" name="is_active" value="1" class="size-4 accent-court" @checked($variant->is_active)> Dijual</label>
-                                            <button class="btn btn-line" aria-label="Simpan {{ $variant->sku }}">Simpan</button>
+                                            <input type="number" name="adjustment" placeholder="+10 / -2" aria-label="Perubahan stok {{ $variant->sku }}" class="input min-h-9! w-28! py-1!">
+                                            <label class="flex min-h-9 items-center gap-2"><input type="checkbox" name="is_active" value="1" class="size-4 accent-court" @checked($variant->is_active)> Dijual</label>
+                                            <button class="btn btn-line btn-small" aria-label="Simpan {{ $variant->sku }}">Simpan</button>
                                         </form>
                                     </td>
                                 </tr>
@@ -51,34 +93,13 @@
                     </table>
                 </div>
             @endif
-            <form method="POST" action="{{ route('admin.variants.store', $product) }}" class="mt-6 grid items-end gap-3 sm:grid-cols-5">
+            <form method="POST" action="{{ route('admin.variants.store', $product) }}" class="grid items-end gap-3 border-t border-line bg-page p-4 sm:grid-cols-5">
                 @csrf
-                <x-field name="color" label="Warna" maxlength="50" />
+                <x-field name="color" label="Warna" id="varian-warna" maxlength="50" />
                 <x-field name="size" label="Ukuran" maxlength="20" />
                 <x-field name="sku" label="SKU" maxlength="100" />
                 <x-field name="stock" label="Stok awal" type="number" min="0" />
                 <button class="btn">Tambah varian</button>
-            </form>
-        </section>
-
-        <section class="mt-12">
-            <h2 class="mb-4 text-xl">Foto</h2>
-            <ul class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
-                @foreach ($product->images as $image)
-                    <li>
-                        <x-product-image :$image />
-                        <form method="POST" action="{{ route('admin.images.destroy', $image) }}" onsubmit="return confirm('Hapus foto ini?')">
-                            @csrf @method('DELETE')
-                            <button class="min-h-11 underline" aria-label="Hapus foto {{ $image->alt_text }}">Hapus</button>
-                        </form>
-                    </li>
-                @endforeach
-            </ul>
-            <form method="POST" action="{{ route('admin.images.store', $product) }}" enctype="multipart/form-data" class="grid max-w-2xl items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
-                @csrf
-                <x-field name="image" label="JPG, PNG, atau WebP (maks. 2 MB)" type="file" accept="image/jpeg,image/png,image/webp" />
-                <x-field name="alt_text" label="Keterangan foto" maxlength="200" placeholder="Polo Baseline warna Hijau" />
-                <button class="btn">Unggah</button>
             </form>
         </section>
     @endif

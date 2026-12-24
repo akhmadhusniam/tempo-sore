@@ -1,45 +1,48 @@
 <x-admin :title="$order->order_number">
+    <x-slot:actions><x-status :$order /></x-slot:actions>
     <x-errors />
     @if ($order->needsRefund())
-        <p role="alert" class="mb-6 border-l-4 border-red-700 bg-red-50 px-4 py-3 text-red-900">Perlu refund: pembayaran masuk setelah pesanan ditutup. Kembalikan dananya lewat dashboard Midtrans.</p>
+        <p role="alert" class="mb-6 rounded-lg bg-[#fdecea] px-4 py-3 text-bad">Perlu refund: pembayaran masuk setelah pesanan ditutup. Kembalikan dananya lewat dashboard Midtrans.</p>
     @endif
-    <div class="grid gap-10 md:grid-cols-[1.3fr_1fr]">
-        <div><x-order-items :$order /></div>
-        <div class="space-y-5 self-start">
-            <div class="panel">
-                <x-status :$order />
-                @if ($order->status === 'paid')
-                    <form method="POST" action="{{ route('admin.orders.ship', $order) }}" class="mt-4 space-y-3">
-                        @csrf
-                        <x-field name="courier" label="Kurir" maxlength="100" placeholder="JNE REG" />
-                        <x-field name="tracking_number" label="Nomor resi" maxlength="100" />
-                        <button class="btn w-full">Tandai dikirim</button>
-                    </form>
-                @elseif ($order->tracking_number)
-                    <p class="mt-3">{{ $order->courier }}, nomor resi {{ $order->tracking_number }}</p>
+    <div class="panel mb-6"><x-timeline :$order /></div>
+    <div class="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
+        <div class="panel"><x-order-items :$order /></div>
+        <div class="grid gap-6">
+            @if ($order->status === 'paid')
+                <form method="POST" action="{{ route('admin.orders.ship', $order) }}" class="panel space-y-4">
+                    @csrf
+                    <h2 class="text-2xl">Kirim pesanan</h2>
+                    <x-field name="courier" label="Kurir" maxlength="100" placeholder="JNE REG" />
+                    <x-field name="tracking_number" label="Nomor resi" maxlength="100" />
+                    <button class="btn w-full">Tandai dikirim</button>
+                </form>
+            @elseif ($order->tracking_number)
+                <div class="panel">
+                    <h2 class="mb-3 text-2xl">Pengiriman</h2>
+                    <p class="text-soft">{{ $order->courier }}</p>
+                    <p class="text-lg font-medium break-all">{{ $order->tracking_number }}</p>
                     @if ($order->status === 'shipped')
                         <form method="POST" action="{{ route('admin.orders.complete', $order) }}" class="mt-4">
                             @csrf
-                            <button class="btn w-full">Tandai selesai</button>
+                            <button class="btn btn-line w-full">Tandai selesai</button>
                         </form>
                     @endif
-                @endif
+                </div>
+            @endif
+            <div class="panel">
+                <h2 class="mb-3 text-2xl">Pembeli</h2>
+                <p>{{ $order->user->name }} <span class="text-soft">{{ $order->user->email }}</span></p>
+                <p class="mt-4"><span class="font-medium">{{ $order->recipient_name }}</span> <span class="text-soft">{{ $order->phone }}</span></p>
+                <p class="text-soft">{{ $order->shipping_address }}</p>
             </div>
             <div class="panel">
-                <h2 class="mb-2 text-xl">Pembeli</h2>
-                <p>{{ $order->user->name }} ({{ $order->user->email }})</p>
-                <p class="mt-3"><strong>{{ $order->recipient_name }}</strong> ({{ $order->phone }})</p>
-                <p>{{ $order->shipping_address }}</p>
-            </div>
-            <div class="panel">
-                <h2 class="mb-2 text-xl">Pembayaran</h2>
-                <p>Status Midtrans: {{ $order->payment->status ?? 'belum dimulai' }}</p>
-                @if ($order->payment?->payment_type)
-                    <p>Metode: {{ $order->payment->payment_type }}</p>
-                @endif
-                @if ($order->paid_at)
-                    <p>Dibayar {{ $order->paid_at->translatedFormat('j F Y, H:i') }}</p>
-                @endif
+                <h2 class="mb-3 text-2xl">Pembayaran</h2>
+                <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
+                    <dt class="text-soft">Status Midtrans</dt><dd>{{ $order->payment->status ?? 'belum dimulai' }}</dd>
+                    @if ($order->payment?->payment_type)
+                        <dt class="text-soft">Metode</dt><dd>{{ $order->payment->payment_type }}</dd>
+                    @endif
+                </dl>
             </div>
         </div>
     </div>

@@ -38,14 +38,14 @@ class OrderController extends Controller
             'tracking_number' => ['required', 'string', 'max:100'],
         ]);
 
-        return $order->transition('paid', 'shipped', $data)
+        return $order->transition('paid', 'shipped', $data + ['shipped_at' => now()])
             ? back()->with('status', 'Pesanan ditandai dikirim.')
             : back()->withErrors('Hanya pesanan yang sudah dibayar yang bisa dikirim.');
     }
 
     public function complete(Order $order): RedirectResponse
     {
-        return $order->transition('shipped', 'completed')
+        return $order->transition('shipped', 'completed', ['completed_at' => now()])
             ? back()->with('status', 'Pesanan selesai.')
             : back()->withErrors('Hanya pesanan yang sudah dikirim yang bisa diselesaikan.');
     }

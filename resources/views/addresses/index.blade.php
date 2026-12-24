@@ -1,25 +1,19 @@
 <x-layout title="Alamat">
-    @if ($addresses->isEmpty())
-        <p class="mb-6 text-lg">Belum ada alamat tersimpan.</p>
-    @else
-        <ul class="mb-6 grid gap-4 md:grid-cols-2">
-            @foreach ($addresses as $address)
-                <li class="panel">
-                    <p><strong>{{ $address->recipient_name }}</strong> ({{ $address->phone }})</p>
-                    <p>{{ $address->full() }}</p>
-                    @if ($address->is_default)
-                        <p class="mt-2 font-semibold text-court">Alamat utama</p>
-                    @endif
-                    <div class="mt-3 flex items-center gap-5">
-                        <a href="{{ route('addresses.edit', $address) }}" class="link">Ubah</a>
-                        <form method="POST" action="{{ route('addresses.destroy', $address) }}" onsubmit="return confirm('Hapus alamat ini?')">
-                            @csrf @method('DELETE')
-                            <button class="min-h-11 underline">Hapus</button>
-                        </form>
-                    </div>
-                </li>
-            @endforeach
-        </ul>
-    @endif
-    <a href="{{ route('addresses.create') }}" class="btn">Tambah alamat</a>
+    <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        @foreach ($addresses as $address)
+            <li class="panel flex flex-col">
+                <p class="mb-3 text-sm font-medium text-court">{{ $address->is_default ? 'Alamat utama' : '' }}&nbsp;</p>
+                <p><span class="font-medium">{{ $address->recipient_name }}</span> <span class="text-soft">{{ $address->phone }}</span></p>
+                <p class="mb-4 text-soft">{{ $address->full() }}</p>
+                <div class="mt-auto flex items-center gap-5 border-t border-line pt-2">
+                    <a href="{{ route('addresses.edit', $address) }}" class="link inline-flex min-h-11 items-center">Ubah</a>
+                    <form method="POST" action="{{ route('addresses.destroy', $address) }}" onsubmit="return confirm('Hapus alamat ini?')">
+                        @csrf @method('DELETE')
+                        <button class="link min-h-11 text-soft">Hapus</button>
+                    </form>
+                </div>
+            </li>
+        @endforeach
+        <li><a href="{{ route('addresses.create') }}" class="flex h-full min-h-40 items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#8a95a5] font-medium transition-colors hover:border-court hover:text-court"><x-icon name="plus" /> Tambah alamat</a></li>
+    </ul>
 </x-layout>

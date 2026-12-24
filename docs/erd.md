@@ -38,6 +38,8 @@ erDiagram
         bigint id PK
         string name
         string slug UK
+        string starts_at "nullable, jam seperti 16.30"
+        string tagline "nullable"
     }
     products {
         bigint id PK
@@ -62,6 +64,7 @@ erDiagram
         bigint product_id FK
         string path
         string alt_text
+        string color "nullable, sama dengan warna varian"
         int sort_order "terkecil = foto utama"
     }
     cart_items {
@@ -85,6 +88,8 @@ erDiagram
         string tracking_number "nullable"
         datetime expires_at
         datetime paid_at "nullable"
+        datetime shipped_at "nullable"
+        datetime completed_at "nullable"
     }
     order_items {
         bigint id PK

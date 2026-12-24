@@ -1,79 +1,145 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
 
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 
 @theme {
-    --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
-    --color-court: #23573f;
-    --color-court-dark: #143528;
-    --color-sun: #f26b38;
-    --color-chalk: #fbfaf5;
-    --color-line: #d9dbd0;
-    --color-ink: #17211c;
-    --color-muted: #56615a;
+    --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+    --font-board: 'Barlow Condensed', 'Barlow', ui-sans-serif, sans-serif;
+    --color-court: #1b5fae;
+    --color-court-deep: #0d3263;
+    --color-ball: #dcf04a;
+    --color-page: #f5f7fa;
+    --color-mist: #e4eaf1;
+    --color-ink: #101b2c;
+    --color-soft: #465264;
+    --color-muted: #5f6b7d;
+    --color-line: #d8dee6;
+    --color-good: #14734a;
+    --color-bad: #b42318;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --default-transition-duration: 160ms;
+    --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
     body {
-        @apply bg-chalk text-ink;
+        @apply bg-page font-sans text-ink;
     }
 
     h1,
-    h2,
-    .display {
-        font-weight: 750;
-        font-stretch: 118%;
-        letter-spacing: -0.02em;
-        line-height: 1.05;
+    h2 {
+        @apply font-board font-semibold;
+        letter-spacing: -0.01em;
+        line-height: 1.02;
         text-wrap: balance;
     }
 
     :focus-visible {
-        outline: 3px solid var(--color-sun);
+        outline: 3px solid var(--color-court);
         outline-offset: 2px;
     }
 
-    button {
+    .on-court :focus-visible {
+        outline-color: var(--color-ball);
+    }
+
+    button,
+    summary {
         cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+
+    ::selection {
+        background: var(--color-ball);
+        color: var(--color-ink);
     }
 }
 
 @layer components {
-    .btn {
-        @apply inline-flex min-h-11 items-center justify-center rounded-sm bg-court px-5 py-2 font-semibold text-white hover:bg-court-dark;
+    .wrap {
+        @apply mx-auto w-full max-w-7xl px-4 sm:px-8;
     }
 
-    .btn-sun {
-        @apply bg-sun text-court-dark hover:bg-[#ff8453];
+    .btn {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-court px-5 font-semibold text-white transition-[background-color,transform] hover:bg-court-deep active:scale-[0.98] disabled:bg-line disabled:text-muted;
+    }
+
+    .btn-ball {
+        @apply bg-ball text-ink hover:bg-white;
     }
 
     .btn-line {
-        @apply border border-court bg-transparent text-court hover:bg-court hover:text-white;
+        @apply bg-white text-ink ring-1 ring-line ring-inset hover:bg-mist;
+    }
+
+    .btn-small {
+        @apply min-h-9 px-3 text-sm;
     }
 
     .input {
-        @apply min-h-11 w-full rounded-sm border border-[#87918a] bg-white px-3 py-2;
+        @apply min-h-11 w-full rounded-lg border border-[#8a95a5] bg-white px-3 py-2 transition-colors hover:border-ink;
     }
 
     .link {
-        @apply underline decoration-sun decoration-2 underline-offset-4 hover:text-court;
+        @apply underline decoration-1 underline-offset-4 transition-colors hover:text-court;
     }
 
     .panel {
-        @apply border border-line bg-white p-5;
+        @apply rounded-xl bg-white p-5 ring-1 ring-line sm:p-6;
+    }
+
+    /* Angka jam: ciri khas Tempo Sore */
+    .clock {
+        @apply font-board font-semibold tabular-nums;
+        letter-spacing: -0.01em;
+        line-height: 1;
+    }
+
+    /* Bayangan panjang matahari sore, arahnya sama di seluruh situs */
+    .late-sun {
+        filter: drop-shadow(14px 18px 8px rgb(9 28 58 / 0.28));
     }
 
     .table {
-        @apply w-full min-w-xl text-left;
+        @apply w-full text-left text-[15px];
 
         th {
-            @apply border-b-2 border-ink py-2 pr-4 font-semibold;
+            @apply border-b border-line px-4 py-3 text-sm font-medium text-muted;
         }
 
         td {
-            @apply border-b border-line py-3 pr-4 align-top;
+            @apply border-b border-line px-4 py-3 align-middle whitespace-nowrap;
         }
+
+        tr:last-child td {
+            @apply border-b-0;
+        }
+
+        .num {
+            @apply text-right tabular-nums;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition-duration: 0ms !important;
     }
 }
