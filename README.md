@@ -7,6 +7,14 @@ Stack: Laravel 12, Blade, Tailwind CSS 4, MySQL/MariaDB, Midtrans Snap (mode san
 - [User story dan alur status pesanan](docs/user-stories.md)
 - [ERD dan keputusan desain](docs/erd.md)
 
+![Beranda Tempo Sore dengan lapangan padel dan jadwal sore](docs/images/beranda.png)
+
+![Halaman produk, keranjang, dan pesanan di ponsel](docs/images/ponsel.png)
+
+![Ringkasan admin dengan grafik penjualan 30 hari, berisi pesanan contoh](docs/images/admin.png)
+
+Pesanan pada gambar adalah data contoh.
+
 ## Fitur
 
 - **Pembeli:** katalog dengan pencarian dan kategori, stok per ukuran dan warna, keranjang, alamat, checkout, pembayaran, riwayat pesanan dengan jam setiap tahap.
