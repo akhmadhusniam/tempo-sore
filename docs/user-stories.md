@@ -1,4 +1,4 @@
-# User Story: MVP Tempo Sore
+# User story Tempo Sore
 
 Stack: Laravel 12, Blade + Tailwind, MySQL, Midtrans Sandbox.
 
@@ -44,6 +44,7 @@ Sebagai pengunjung, saya ingin mencari dan memfilter produk agar cepat menemukan
 - [x] Hasil memakai pagination; filter tetap berlaku saat pindah halaman.
 - [x] Hanya produk aktif yang tampil.
 - [x] Ada pesan jelas jika hasil kosong.
+- [x] Bisa memfilter ukuran yang masih ada stoknya dan mengurutkan harga.
 
 ### US-04 Detail produk
 Sebagai pengunjung, saya ingin melihat foto, harga, ukuran, warna, dan stok agar yakin memilih.
@@ -51,6 +52,7 @@ Sebagai pengunjung, saya ingin melihat foto, harga, ukuran, warna, dan stok agar
 - [x] Stok tampil sesuai kombinasi ukuran dan warna yang dipilih.
 - [x] Varian yang habis tidak bisa dimasukkan ke keranjang.
 - [x] Produk nonaktif menghasilkan 404.
+- [x] Panduan ukuran, bahan, dan perawatan tampil jika diisi admin.
 
 ## Belanja
 
@@ -91,6 +93,18 @@ Sebagai pembeli, saya ingin memantau pesanan agar tahu status dan nomor resinya.
 - [x] Pesanan `pending_payment` bisa dibatalkan; stok kembali tepat satu kali.
 - [x] Pesanan `shipped` bisa dikonfirmasi sudah diterima.
 
+### US-14 Kabar pesanan
+Sebagai pembeli, saya ingin dikabari lewat email agar tidak perlu terus membuka situs.
+
+- [x] Email dikirim sekali saat pesanan dibuat, dibayar, dan dikirim.
+- [x] Email yang gagal tidak membatalkan pesanan.
+
+### US-15 Bantuan dan kontak
+Sebagai pengunjung, saya ingin membaca ketentuan dan bertanya agar yakin sebelum membeli.
+
+- [x] Ada halaman pengiriman, penukaran, privasi, dan tentang.
+- [x] Formulir kontak bisa menyertakan nomor pesanan dan dibatasi per IP.
+
 ## Admin
 
 ### US-09 Kelola produk
@@ -116,6 +130,26 @@ Sebagai admin, saya ingin melihat ringkasan agar tahu kondisi toko.
 - [x] Menampilkan omzet bulan ini, jumlah pesanan yang perlu dikirim, dan varian dengan stok 5 atau kurang.
 - [x] Omzet hanya menghitung pesanan `paid`, `shipped`, dan `completed`.
 
+- [x] Menampilkan penjualan harian dan produk terlaris 30 hari terakhir.
+
+### US-16 Mencari dan mengolah pesanan
+Sebagai admin, saya ingin menemukan pesanan dengan cepat agar pembeli tidak menunggu.
+
+- [x] Bisa mencari nomor pesanan, nama, email, dan resi.
+- [x] Hasil saringan bisa diunduh sebagai CSV yang aman dibuka di Excel.
+- [x] Label kirim A6 bisa dicetak untuk pesanan yang sudah dibayar.
+
+### US-17 Pelanggan dan pesan
+Sebagai admin, saya ingin melihat riwayat pelanggan dan pesannya agar jawaban saya tepat.
+
+- [x] Total belanja hanya menghitung pesanan yang sudah dibayar.
+- [x] Pesan bisa ditandai selesai dan dibuka lagi.
+
+### US-18 Riwayat stok
+Sebagai admin, saya ingin tahu kenapa stok berubah agar selisih bisa ditelusuri.
+
+- [x] Pesanan, pembatalan, dan penyesuaian tercatat dengan stok akhirnya.
+
 ## Alur status pesanan
 
 ```mermaid
@@ -131,6 +165,6 @@ stateDiagram-v2
     expired --> [*]
 ```
 
-## Di luar MVP
+## Belum dikerjakan
 
 Wishlist, ulasan, kupon, ongkir otomatis, chat, checkout tanpa akun, retur, dan refund otomatis.

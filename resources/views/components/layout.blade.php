@@ -1,4 +1,4 @@
-@props(['title', 'heading' => true])
+@props(['title', 'heading' => true, 'description' => 'Pakaian untuk lari, padel, dan tenis yang masih enak dilihat waktu ngopi setelahnya.', 'image' => null])
 @php($sessions = \App\Models\Category::scheduled()->get())
 @php($cartCount = auth()->check() ? (int) auth()->user()->cartItems()->sum('quantity') : 0)
 <!DOCTYPE html>
@@ -7,7 +7,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} | {{ config('app.name') }}</title>
-    <meta name="description" content="Tempo Sore, pakaian untuk lari, padel, tenis, dan ngopi setelahnya.">
+    <meta name="description" content="{{ $description }}">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:site_name" content="{{ config('app.name') }}">
+    <meta property="og:title" content="{{ $title }}">
+    <meta property="og:description" content="{{ $description }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:locale" content="id_ID">
+    @if ($image ??= $sessions->first()?->photoUrl())
+        <meta property="og:image" content="{{ $image }}">
+        <meta name="twitter:card" content="summary_large_image">
+    @endif
     <meta name="theme-color" content="#0d3263">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -86,8 +96,8 @@
         @endif
     </main>
     <footer class="on-court bg-court-deep text-white">
-        <div class="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
-            <div>
+        <div class="wrap grid gap-10 py-14 grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr]">
+            <div class="max-lg:col-span-2">
                 <p class="font-board text-4xl leading-none font-semibold">Gerak dulu,<br>ngopi kemudian</p>
                 <p class="mt-6 text-sm text-white/70">&copy; {{ date('Y') }} {{ config('app.name') }}</p>
             </div>
@@ -96,7 +106,17 @@
                     <li><a href="{{ route('products.index', ['kategori' => $session->slug]) }}" class="inline-flex min-h-9 items-baseline gap-3 hover:underline"><span class="clock w-12 text-xl text-ball">{{ $session->starts_at }}</span>{{ $session->name }}</a></li>
                 @endforeach
             </ul>
-            <dl class="space-y-4 text-[15px]">
+            @foreach ([
+                ['Pengiriman' => 'help.shipping', 'Penukaran' => 'help.returns', 'Hubungi kami' => 'contact'],
+                ['Tentang' => 'about', 'Privasi' => 'privacy', 'Pesanan saya' => 'orders.index'],
+            ] as $links)
+                <ul class="space-y-1">
+                    @foreach ($links as $label => $route)
+                        <li><a href="{{ route($route) }}" class="inline-flex min-h-9 items-center hover:underline">{{ $label }}</a></li>
+                    @endforeach
+                </ul>
+            @endforeach
+            <dl class="space-y-4 text-[15px] max-lg:col-span-2">
                 <div><dt class="text-white/70">Ongkos kirim</dt><dd>@rupiah(config('shop.shipping_cost')), sama ke semua alamat</dd></div>
                 <div><dt class="text-white/70">Batas pembayaran</dt><dd>{{ config('shop.payment_hours') }} jam sejak pesanan dibuat</dd></div>
             </dl>

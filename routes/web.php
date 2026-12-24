@@ -7,6 +7,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\EmailVerificationController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PasswordResetController;
@@ -15,6 +16,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [CatalogController::class, 'home'])->name('home');
 Route::get('/produk', [CatalogController::class, 'index'])->name('products.index');
 Route::get('/produk/{product:slug}', [CatalogController::class, 'show'])->name('products.show');
+
+Route::view('/tentang', 'pages.about')->name('about');
+Route::view('/bantuan/pengiriman', 'pages.shipping')->name('help.shipping');
+Route::view('/bantuan/penukaran', 'pages.returns')->name('help.returns');
+Route::view('/privasi', 'pages.privacy')->name('privacy');
+Route::view('/kontak', 'pages.contact')->name('contact');
+Route::post('/kontak', [MessageController::class, 'store'])->middleware('throttle:5,1');
+Route::get('/sitemap.xml', [CatalogController::class, 'sitemap'])->name('sitemap');
 
 Route::middleware('guest')->group(function () {
     Route::view('/daftar', 'auth.register')->name('register');
@@ -78,9 +87,17 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
     Route::delete('/foto/{image}', [Admin\ImageController::class, 'destroy'])->name('images.destroy');
 
     Route::get('/pesanan', [Admin\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/pesanan/unduh', [Admin\OrderController::class, 'export'])->name('orders.export');
     Route::get('/pesanan/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
+    Route::get('/pesanan/{order}/label', [Admin\OrderController::class, 'label'])->name('orders.label');
     Route::post('/pesanan/{order}/kirim', [Admin\OrderController::class, 'ship'])->name('orders.ship');
     Route::post('/pesanan/{order}/selesai', [Admin\OrderController::class, 'complete'])->name('orders.complete');
+
+    Route::get('/pelanggan', [Admin\CustomerController::class, 'index'])->name('customers.index');
+    Route::get('/pelanggan/{customer}', [Admin\CustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');
+    Route::get('/stok', Admin\StockController::class)->name('stock.index');
+    Route::get('/pesan', [Admin\MessageController::class, 'index'])->name('messages.index');
+    Route::patch('/pesan/{message}', [Admin\MessageController::class, 'update'])->name('messages.update');
 });
 
 // Agar halaman 404 tetap mengenali pengguna yang sedang login.

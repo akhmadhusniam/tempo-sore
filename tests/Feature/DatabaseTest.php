@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\StockMovement;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Database\QueryException;
@@ -29,8 +30,8 @@ class DatabaseTest extends TestCase
         $this->assertSame(72, ProductVariant::count());
         $this->assertDatabaseHas('users', ['email' => 'admin@example.com', 'role' => 'admin']);
         foreach (Product::with('images')->get() as $product) {
-            // Setiap warna punya foto di lapangan lalu versi tanpa latar.
-            $this->assertSame([false, false, true, true], $product->images->map->isCutout()->all());
+            // Setiap warna punya foto di lapangan, foto dekat, lalu versi tanpa latar.
+            $this->assertSame([false, false, false, false, true, true], $product->images->map->isCutout()->all());
             Storage::disk('public')->assertExists($product->images->pluck('path')->all());
         }
         $this->get(route('home'))->assertOk()->assertSee('kaos-lari-lintas-hijau-potong.webp');
@@ -39,6 +40,7 @@ class DatabaseTest extends TestCase
     public function test_seeder_skips_known_password_accounts_in_production(): void
     {
         User::query()->delete();
+        StockMovement::query()->delete();
         Product::query()->each(function (Product $product) {
             $product->variants()->delete();
             $product->delete();

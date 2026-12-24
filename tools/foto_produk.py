@@ -1,7 +1,9 @@
 """Merender foto produk fiktif Tempo Sore: baju dibentangkan di lapangan saat matahari sore.
 
 Butuh numpy, scipy, dan Pillow. Jalankan: python tools/foto_produk.py [folder-hasil] [nama ...]
-Hasil per warna: <nama>.webp (di lapangan) dan <nama>-potong.webp (latar transparan).
+Hasil per warna: <nama>.webp (di lapangan), <nama>-potong.webp (latar transparan), dan
+<nama>-dekat.webp (foto dekat). Hasil per jadwal: jadwal-<nama>.webp (padanan beberapa baju).
+Contoh nama: polo-baseline-hijau, polo-baseline-hijau-dekat, jadwal-lari.
 """
 import re
 import sys
@@ -406,14 +408,23 @@ def light(col, height, gloss, grain, rng):
     return col * (sun + sky + bounce) + sheen[..., None] * np.array([1.1, 1, .88])
 
 
+def toward_sun(a, distance, fill=None):
+    """Menggeser gambar menjauhi matahari; tepi yang kosong diisi, bukan dibungkus dari sisi lain."""
+    ux, uy = SUN[:2] / np.hypot(SUN[0], SUN[1])
+    dy, dx = round(-uy * distance), round(-ux * distance)
+    if not (dy or dx):
+        return a
+    mode = {'mode': 'edge'} if fill is None else {'constant_values': fill}
+    return np.pad(a[:a.shape[0] - dy, :a.shape[1] - dx], ((dy, 0), (dx, 0)), **mode)
+
+
 def cast(height, steps=26):
     """Bayangan kain pada kain lain: telusuri permukaan ke arah matahari."""
     slope = SUN[2] / np.hypot(SUN[0], SUN[1])
-    ux, uy = SUN[:2] / np.hypot(SUN[0], SUN[1])
     block = np.zeros_like(height)
     for i in range(1, steps):
         d = i * 1.7
-        shifted = np.roll(height, (round(-uy * d), round(-ux * d)), (0, 1))
+        shifted = toward_sun(height, d)
         block = np.maximum(block, np.clip((shifted - height - d * slope * .8) / 2.2, 0, 1))
     return 1 - gaussian_filter(block, 1.3) * .85
 
@@ -465,6 +476,128 @@ def leaves(rng, h, w):
     return zoom(gaussian_filter(np.asarray(img, np.float32) / 255, 2.2), 4, order=1)[:h, :w]
 
 
+def place(ground, bumps, a, height, lit, rng, scale=1):
+    """Meletakkan benda di atas lapangan. Kain setebal beberapa milimeter, jadi bayangannya sempit."""
+    body = np.where(a > .5, np.maximum(height, 4 * scale) * .7 + 11 * scale, 0)
+    shadow = np.zeros(a.shape, np.float32)
+    for i in range(1, int(44 * max(scale, 1))):
+        reach = toward_sun(body, i, 0)
+        shadow = np.maximum(shadow, np.clip((reach - i * .5) / 6, 0, 1))
+    shadow = np.maximum(gaussian_filter(shadow, 1.8 * scale), gaussian_filter((a > .5).astype(np.float32), 13 * scale) * .42)
+    flat = np.zeros(a.shape)
+    floor = light(ground, bumps, flat, flat, rng)
+    floor = floor * (1 - shadow[..., None] * (1 - np.array([.20, .24, .32])))
+    return floor * (1 - a[..., None]) + lit * a[..., None]
+
+
+# Titik tengah foto dekat, dalam satuan gambar.
+FOCUS = {'tee': (352, 500), 'boxy': (330, 350), 'polo': (300, 208), 'singlet': (318, 250), 'shorts': (300, 268), 'skirt': (316, 292), 'crew': (300, 216), 'jacket': (300, 206)}
+
+
+def closeup(job):
+    """Memperbesar permukaan kain, lalu menenun ulang benangnya pada ukuran yang lebih halus."""
+    name, color, folder = job
+    rng = np.random.default_rng(zlib.crc32(f'{name}-{color}'.encode()))
+    shape = PRODUCTS[name][0]
+    col, alpha, height, gloss, _ = garment(name, color, rng)
+    k, cw, ch = 2.4, 500, 625
+    x0, y0 = int(FOCUS[shape][0] * S - cw / 2), int(FOCUS[shape][1] * S - ch / 2)
+    big = lambda a: zoom(a[y0:y0 + ch, x0:x0 + cw], k, order=3)
+    col = np.clip(np.dstack([big(col[..., i]) for i in range(3)]), 0, 1)
+    a = np.clip((big(alpha) - .35) / .5, 0, 1)
+    height, gloss = big(height) * k, big(gloss)
+    h, w = a.shape
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    drift = gaussian_filter(height, 6) * .05
+    u, v = x + drift + noise(rng, 90, shape=(h, w)) * 1.2, y + drift
+    if shape == 'jacket':
+        weave = np.maximum(np.sin(u * 1.3), np.sin(v * 1.3)) * .22
+    elif shape == 'polo':
+        weave = np.sin(u * .62) * np.sin(v * .62) * 1.25
+    elif shape == 'singlet':
+        row = np.floor(v / 9)
+        hole = np.hypot((u + row % 2 * 4.5) % 9 - 4.5, v % 9 - 4.5) < 1.9
+        weave = -gaussian_filter(hole.astype(np.float32), .7) * 2.6 + np.sin(u * 1.4) * .15
+        col = col * (1 - gaussian_filter(hole.astype(np.float32), .6) * .55)[..., None]
+    else:
+        # Rajutan jersey: deretan huruf V.
+        weave = np.sin((v + np.abs(u % 5.2 - 2.6) * 1.5) * 1.35) * .5 + np.cos(u * 2 * np.pi / 5.2) * .4
+    fuzz = gaussian_filter(rng.standard_normal((h, w)), .9).astype(np.float32) * (.9 if shape == 'crew' else .5)
+    lit = light(col, height, gloss, (weave + fuzz) * a, rng)
+    ground, bumps = court(rng, h, w)
+    scene = place(ground, bumps, a, height, lit, rng, 1.8)
+    # Fokus sempit: tepi foto sedikit kabur seperti lensa makro.
+    away = np.clip(np.hypot((x / w - .5) * 1.1, y / h - .5) * 2.1 - .5, 0, 1)[..., None]
+    soft = gaussian_filter(scene, (4.5, 4.5, 0))
+    scene = scene * (1 - away) + soft * away
+    img = tone(scene * (1.05 - .22 * (x / w * .5 + y / h * .5))[..., None], rng, .008)
+    slug = f'{name}-{color}-dekat'
+    Image.fromarray((img * 255).astype(np.uint8)).resize((1000, 1250), Image.LANCZOS).save(folder / f'{slug}.webp', quality=78, method=6)
+    return slug
+
+
+# (baju, warna, x tengah, y tengah, skala, putaran); benda lain: ('bola' | 'kopi', x, y).
+LOOKS = {
+    'lari': [('singlet-putaran', 'senja', 1010, 500, .60, 9), ('kaos-lari-lintas', 'hijau', 1395, 372, .60, -8), ('celana-pendek-laju-5-inci', 'hitam', 1770, 452, .60, 7)],
+    'lapangan': [('rok-rally', 'hijau', 1030, 470, .60, 8), ('polo-baseline', 'gading', 1440, 395, .62, -6), ('celana-pendek-servis', 'hijau', 1815, 470, .58, 11), ('bola', 1215, 655), ('bola', 1262, 708), ('bola', 800, 250)],
+    'santai': [('crewneck-jeda', 'senja', 1090, 410, .60, -7), ('kaos-boxy-selepas-main', 'gading', 1520, 415, .60, 6), ('kopi', 1815, 270), ('bola', 1850, 610)],
+}
+
+
+def look(job):
+    session, folder = job
+    h, w = 800, 2000
+    rng = np.random.default_rng(zlib.crc32(session.encode()))
+    ground, bumps = court(rng, h, w)
+    col, a, height, gloss, grain = np.zeros((h, w, 3), np.float32), *(np.zeros((h, w), np.float32) for _ in range(4))
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    for item in LOOKS[session]:
+        if item[0] == 'bola':
+            r = 25
+            d = np.hypot(x - item[1], y - item[2])
+            m = np.clip(r - d + .5, 0, 1)
+            z = np.sqrt(np.clip(r * r - d * d, 0, None))
+            t = rng.uniform(0, 3)
+            px, py = (x - item[1]) * np.cos(t) + (y - item[2]) * np.sin(t), (y - item[2]) * np.cos(t) - (x - item[1]) * np.sin(t)
+            seam = np.maximum(np.clip(1.8 - np.abs(np.hypot(px - 27, py) - 20), 0, 1), np.clip(1.8 - np.abs(np.hypot(px + 27, py) - 20), 0, 1))
+            c = linear('#c6da35') * (1 - seam[..., None] * .8) + seam[..., None] * .62
+            hh, gg, gr = z * 1.5 + 4, 0 * z, gaussian_filter(rng.standard_normal((h, w)), .8) * .9
+        elif item[0] == 'kopi':
+            d = np.hypot(x - item[1], y - item[2])
+            handle = np.clip(6 - np.abs(np.hypot(x - item[1] - 58, y - item[2] + 14) - 13), 0, 1) * (d > 50)
+            m = np.clip(92 - d + .5, 0, 1)
+            cup, inside_cup = np.clip(54 - d, 0, 1), np.clip(48 - d, 0, 1)
+            crema = np.clip((d - 34 + noise(rng, 22, shape=(h, w)) * 4) / 14, 0, 1)
+            brown = linear('#3b2114') * (1 - crema[..., None]) + linear('#9a6236') * crema[..., None]
+            c = np.where(inside_cup[..., None] > .5, brown, linear('#efece4'))
+            hh = 5 + 5 * np.clip((d - 62) / 30, 0, 1) + gaussian_filter(np.maximum(cup, handle), 1.5) * 26 - gaussian_filter(inside_cup, 1.5) * 9
+            gg, gr = np.full((h, w), .5), 0 * d
+        else:
+            name, color, cx, cy, scale, turn = item
+            f = garment(name, color, np.random.default_rng(zlib.crc32(f'{name}-{color}'.encode())))
+            t = np.radians(turn)
+            sx = ((x - cx) * np.cos(t) + (y - cy) * np.sin(t)) / scale + W / 2
+            sy = ((y - cy) * np.cos(t) - (x - cx) * np.sin(t)) / scale + 372 * S
+            take = lambda v: map_coordinates(gaussian_filter(v, .45 / scale), [sy, sx], order=1)
+            m = np.clip((take(f[1]) - .35) / .5, 0, 1)
+            c = np.dstack([take(f[0][..., i]) for i in range(3)])
+            hh, gg, gr = take(f[2]) * scale, take(f[3]), take(f[4]) * scale
+        on = m > .5
+        # Benda di atas benda lain ikut terangkat.
+        height = np.where(on, hh + gaussian_filter(np.where(a > .5, height * .5 + 8, 0), 5), height)
+        gloss, grain = np.where(on, gg, gloss), np.where(on, gr, grain)
+        col = col * (1 - m[..., None]) + c * m[..., None]
+        a = np.maximum(a, m)
+    lit = light(col, height, gloss, grain, rng)
+    scene = place(ground, bumps, a, height, lit, rng, .8)
+    scene = scene * (1 - leaves(rng, h, w)[..., None] * (1 - np.array([.36, .42, .54])))
+    # Sisi kiri lebih teduh karena judul jadwal diletakkan di sana.
+    shade = 1.04 - .5 * np.clip(1 - x / 900, 0, 1) - .12 * (y / h)
+    img = tone(scene * shade[..., None], rng)
+    Image.fromarray((img * 255).astype(np.uint8)).save(folder / f'jadwal-{session}.webp', quality=80, method=6)
+    return f'jadwal-{session}'
+
+
 def render(job):
     name, color, folder = job
     rng = np.random.default_rng(zlib.crc32(f'{name}-{color}'.encode()))
@@ -481,18 +614,7 @@ def render(job):
     ground, bumps = court(rng, h, w)
     a = pad(np.clip((alpha - .35) / .5, 0, 1))
     hg = pad(height)
-    # Kain setebal beberapa milimeter: bayangan sempit yang menggelap di tepi.
-    body = np.where(a > .5, np.maximum(hg, 4) * .7 + 11, 0)
-    ux, uy = SUN[:2] / np.hypot(SUN[0], SUN[1])
-    shadow = np.zeros((h, w), np.float32)
-    for i in range(1, 44):
-        reach = np.roll(body, (round(-uy * i), round(-ux * i)), (0, 1))
-        shadow = np.maximum(shadow, np.clip((reach - i * .5) / 6, 0, 1))
-    shadow = np.maximum(gaussian_filter(shadow, 1.8), gaussian_filter((a > .5).astype(np.float32), 13) * .42)
-    floor = light(ground, bumps, np.zeros((h, w)), np.zeros((h, w)), rng)
-    dark = np.array([.20, .24, .32])
-    floor = floor * (1 - shadow[..., None] * (1 - dark))
-    scene = floor * (1 - a[..., None]) + pad(lit) * a[..., None]
+    scene = place(ground, bumps, a, hg, pad(lit), rng)
     tree = leaves(rng, h, w)[..., None]
     scene = scene * (1 - tree * (1 - np.array([.36, .42, .54])))
     y, x = np.mgrid[0:h, 0:w]
@@ -505,7 +627,11 @@ def render(job):
 if __name__ == '__main__':
     out = Path(sys.argv[1] if len(sys.argv) > 1 else 'database/seeders/foto')
     out.mkdir(parents=True, exist_ok=True)
-    jobs = [(n, c, out) for n, (_, colors) in PRODUCTS.items() for c in colors if not sys.argv[2:] or f'{n}-{c}' in sys.argv[2:]]
+    only = sys.argv[2:]
+    jobs = [(look, (session, out)) for session in LOOKS if not only or f'jadwal-{session}' in only]
+    for n, (_, colors) in PRODUCTS.items():
+        for c in colors:
+            jobs += [(make, (n, c, out)) for make, suffix in ((render, ''), (closeup, '-dekat')) if not only or f'{n}-{c}{suffix}' in only]
     with ProcessPoolExecutor(6) as pool:
-        for slug in pool.map(render, jobs):
-            print(slug, flush=True)
+        for done in [pool.submit(make, job) for make, job in jobs]:
+            print(done.result(), flush=True)

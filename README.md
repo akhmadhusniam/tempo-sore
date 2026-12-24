@@ -1,39 +1,45 @@
 # Tempo Sore
 
-Toko online D2C untuk pakaian lari, padel, dan tenis, dari katalog dan pembayaran sampai pengelolaan pesanan.
-
-Stack: Laravel 12, Blade, Tailwind CSS 4, MySQL/MariaDB, Midtrans Snap (mode sandbox).
-
-- [User story dan alur status pesanan](docs/user-stories.md)
-- [ERD dan keputusan desain](docs/erd.md)
+Toko online untuk pakaian lari, padel, dan tenis yang disusun menurut jam: 16.30 lari, 17.30 lapangan, 18.30 santai. Proyek ini mencakup seluruh jalurnya, dari katalog dan pembayaran sampai admin mengirim paket.
 
 ![Beranda Tempo Sore dengan lapangan padel dan jadwal sore](docs/images/beranda.png)
 
-![Katalog dengan foto produk di lapangan](docs/images/katalog.jpg)
-
-![Halaman produk, keranjang, dan pesanan di ponsel](docs/images/ponsel.png)
-
-![Ringkasan admin dengan grafik penjualan 30 hari, berisi pesanan contoh](docs/images/admin.png)
-
-Pesanan pada gambar adalah data contoh.
-
-## Fitur
-
-- **Pembeli:** katalog dengan pencarian dan kategori, stok per ukuran dan warna, keranjang, alamat, checkout, pembayaran, riwayat pesanan dengan jam setiap tahap.
-- **Admin:** produk, varian, foto, stok, kategori dan jamnya, pengiriman, omzet bulanan, grafik penjualan 30 hari, stok menipis, dan pesanan yang perlu refund.
+| | |
+|---|---|
+| **Peran** | Desain, pengembangan, foto produk, dan dokumentasi |
+| **Teknologi** | Laravel 12, Blade, Tailwind CSS 4, MySQL/MariaDB, Midtrans Snap |
+| **Mutu** | Tes otomatis, gaya kode, dan pemeriksaan celah dependensi berjalan di setiap push |
+| **Dokumen** | [Arsitektur dan keputusan teknis](docs/arsitektur.md), [ERD](docs/erd.md), [user story](docs/user-stories.md) |
 
 ## Masalah yang diselesaikan
 
-- **Stok terakhir diperebutkan.** Checkout mengunci baris varian dalam satu transaksi, sehingga stok tidak pernah terjual dua kali. Lihat `app/Actions/PlaceOrder.php`.
+Menjual baju secara online terlihat sederhana sampai dua orang membeli ukuran terakhir pada detik yang sama. Bagian yang paling banyak dipikirkan di proyek ini:
+
+- **Stok terakhir diperebutkan.** Checkout mengunci baris varian dalam satu transaksi, sehingga stok tidak pernah terjual dua kali ([PlaceOrder](app/Actions/PlaceOrder.php)).
 - **Klik ganda.** Checkout dari pembeli yang sama diproses bergantian, jadi hanya satu pesanan yang terbentuk.
-- **Webhook palsu, berulang, atau tidak berurutan.** Signature dan nominal diperiksa, dan status lama tidak menimpa pembayaran yang sudah diterima. Lihat `app/Http/Controllers/MidtransWebhookController.php`.
+- **Webhook palsu, berulang, atau tidak berurutan.** Signature dan nominal diperiksa, dan status lama tidak menimpa pembayaran yang sudah diterima ([MidtransWebhookController](app/Http/Controllers/MidtransWebhookController.php)).
 - **Pembayaran yang telat masuk.** Pesanan tetap tertutup karena stoknya sudah kembali, lalu ditandai perlu refund.
+- **Stok yang tidak cocok.** Setiap perubahan stok punya alasan, waktu, dan stok akhir, jadi selisih bisa ditelusuri ([ProductVariant](app/Models/ProductVariant.php)).
+
+## Toko
+
+![Katalog dengan foto produk di lapangan](docs/images/katalog.jpg)
+
+Pembeli mencari menurut jadwal, ukuran yang masih ada, atau harga. Setiap produk punya foto dekat, panduan ukuran, bahan, dan cara merawat. Email dikirim saat pesanan dibuat, dibayar, dan dikirim.
+
+![Halaman produk, keranjang, dan pesanan di ponsel](docs/images/ponsel.png)
+
+## Admin
+
+![Ringkasan admin dengan grafik penjualan 30 hari](docs/images/admin.png)
+
+Admin melihat yang perlu dikerjakan hari ini, mencari pesanan, mencetak label kirim, mengunduh CSV, menelusuri riwayat stok, dan membalas pesan pembeli. Pesanan pada gambar adalah data contoh.
 
 ## Desain
 
-Toko disusun seperti jadwal sore: 16.30 Lari, 17.30 Lapangan, 18.30 Santai. Jam dan garis lapangan muncul lagi di menu, katalog, dan tahap pesanan. Warna serta huruf diatur di `resources/css/app.css`, sedangkan jam setiap kategori diatur lewat admin.
+Jam dan garis lapangan adalah ciri yang berulang di menu, katalog, dan tahap pesanan. Warna serta huruf diatur di `resources/css/app.css`, jam dan foto jadwal lewat admin, ongkos kirim dan panduan ukuran di `config/shop.php`.
 
-Produk dan fotonya fiktif. Foto di `database/seeders/foto` adalah render komputer dari `tools/foto_produk.py`, bukan hasil kamera. Foto lain bisa diunggah lewat admin. Angka panduan ukuran ada di `config/shop.php`.
+Merek, produk, dan fotonya fiktif. Foto di `database/seeders/foto` adalah render komputer dari [tools/foto_produk.py](tools/foto_produk.py), bukan hasil kamera. Program itu membentuk lipatan kain, jahitan, dan cahaya sore dengan numpy.
 
 ## Menjalankan di lokal
 
@@ -47,25 +53,18 @@ php artisan storage:link
 
 Simpan proyek di `htdocs/toko baju`, nyalakan Apache dan MySQL di XAMPP, lalu buka http://localhost/toko%20baju. Saat mengubah tampilan, jalankan `npm run build`.
 
-Pesanan yang lewat batas bayar ditutup oleh penjadwal. Di lokal jalankan `php artisan schedule:work`; di server jalankan `php artisan schedule:run` setiap menit lewat cron.
-
-Di lingkungan `local`, seeder juga membuat akun pengembangan `admin@example.com` dan `pembeli@example.com` (password `password`). Akun ini tidak dibuat di production. Untuk membuat admin di server:
+Di lingkungan `local`, seeder membuat akun pengembangan `admin@example.com` dan `pembeli@example.com` (password `password`). Akun ini tidak dibuat di production; di sana admin dibuat lewat:
 
 ```bash
 php artisan admin:create
 ```
 
-## Email
+Jalankan tes dengan `php artisan test`.
 
-Secara bawaan (`MAIL_MAILER=log`) email verifikasi dan reset password ditulis ke `storage/logs/laravel.log`, tidak benar-benar dikirim. Di server, isi `MAIL_*` di `.env` dengan data SMTP dan ganti `MAIL_FROM_ADDRESS`.
+## Menyiapkan layanan
 
-## Pembayaran
-
-1. Isi `MIDTRANS_SERVER_KEY` di `.env` dengan Server Key sandbox dari dashboard Midtrans.
-2. Di dashboard Midtrans, isi Payment Notification URL dengan `https://alamat-publik/webhook/midtrans`. Untuk lokal, pakai tunnel seperti ngrok.
-
-## Tes
-
-```bash
-php artisan test
-```
+| Layanan | Pengaturan |
+|---|---|
+| Penjadwal | Menutup pesanan yang lewat batas bayar. Lokal: `php artisan schedule:work`. Server: `php artisan schedule:run` setiap menit lewat cron. |
+| Email | Bawaan `MAIL_MAILER=log` menulis email ke `storage/logs/laravel.log`. Di server, isi `MAIL_*` dengan data SMTP dan ganti `MAIL_FROM_ADDRESS`. |
+| Midtrans | Isi `MIDTRANS_SERVER_KEY`, lalu arahkan Payment Notification URL di dashboard Midtrans ke `https://alamat-toko/webhook/midtrans`. Bawaannya sandbox; untuk production ganti juga `MIDTRANS_SNAP_URL`. |

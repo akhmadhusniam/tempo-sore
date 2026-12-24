@@ -29,7 +29,7 @@ class MidtransWebhookController extends Controller
         $data = $validator->validated();
         abort_unless($midtrans->validSignature($data), 403);
 
-        DB::transaction(function () use ($data) {
+        $paid = DB::transaction(function () use ($data) {
             $order = Order::where('order_number', $data['order_id'])->lockForUpdate()->firstOrFail();
 
             if ((float) $data['gross_amount'] !== (float) $order->total) {
@@ -49,7 +49,7 @@ class MidtransWebhookController extends Controller
 
             // Webhook bisa datang tidak berurutan: status awal tidak boleh menimpa pembayaran yang sudah diterima.
             if ($received && in_array($status, ['pending', 'challenge', 'deny', 'expire', 'failure'])) {
-                return;
+                return null;
             }
 
             $order->payment()->updateOrCreate([], [
@@ -59,13 +59,20 @@ class MidtransWebhookController extends Controller
                 'gross_amount' => $order->total,
             ]);
 
-            match (true) {
-                in_array($status, Payment::RECEIVED) => $order->transition('pending_payment', 'paid', ['paid_at' => now()]),
-                $status === 'expire' => $order->release('expired'),
-                $status === 'cancel' => $order->release('cancelled'),
+            if (in_array($status, Payment::RECEIVED)) {
+                return $order->transition('pending_payment', 'paid', ['paid_at' => now()]) ? $order : null;
+            }
+
+            match ($status) {
+                'expire' => $order->release('expired'),
+                'cancel' => $order->release('cancelled'),
                 default => null,
             };
+
+            return null;
         }, 3);
+
+        $paid?->notifyBuyer();
 
         return response()->noContent(200);
     }

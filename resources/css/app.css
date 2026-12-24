@@ -105,6 +105,28 @@
         @apply rounded-xl bg-white p-5 ring-1 ring-line sm:p-6;
     }
 
+    /* Teks panjang di halaman bantuan */
+    .article {
+        @apply space-y-4 text-[17px] leading-relaxed;
+
+        h2 {
+            @apply pt-6 text-3xl first:pt-0;
+        }
+
+        ul,
+        ol {
+            @apply list-disc space-y-2 pl-5 marker:text-court;
+        }
+
+        ol {
+            @apply list-decimal;
+        }
+
+        :is(p, li) > a:not(.btn) {
+            @apply underline underline-offset-4 hover:text-court;
+        }
+    }
+
     /* Angka jam: ciri khas Tempo Sore */
     .clock {
         @apply font-board font-semibold tabular-nums;

@@ -76,7 +76,7 @@ class PlaceOrder
                     'unit_price' => $item->variant->product->price,
                     'quantity' => $item->quantity,
                 ]);
-                $item->variant->decrement('stock', $item->quantity);
+                $item->variant->moveStock(-$item->quantity, 'Pesanan masuk', $order);
             }
 
             $user->cartItems()->whereKey($items->modelKeys())->delete();

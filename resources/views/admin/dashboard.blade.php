@@ -68,6 +68,18 @@
         @endif
     </section>
 
+    <div class="grid items-start gap-6 xl:grid-cols-[1fr_1.7fr]">
+    <section class="panel" aria-labelledby="terlaris">
+        <h2 id="terlaris" class="mb-4 text-2xl">Terlaris 30 hari terakhir</h2>
+        @forelse ($bestSellers as $item)
+            <div class="border-t border-line py-3 first-of-type:border-t-0">
+                <div class="flex justify-between gap-4"><span class="font-medium">{{ $item->product_name }}</span><span class="tabular-nums">{{ $item->sold }} terjual</span></div>
+                <div class="mt-2 flex items-center gap-4"><span class="h-1.5 grow overflow-hidden rounded bg-mist"><span class="block h-full rounded bg-court" style="width: {{ round($item->sold / $bestSellers->max('sold') * 100) }}%"></span></span><span class="text-sm text-muted tabular-nums">@rupiah($item->revenue)</span></div>
+            </div>
+        @empty
+            <p class="text-soft">Belum ada penjualan.</p>
+        @endforelse
+    </section>
     <section class="overflow-hidden rounded-xl bg-white ring-1 ring-line" aria-labelledby="stok">
         <h2 id="stok" class="px-4 pt-5 pb-3 text-2xl">Stok {{ config('shop.low_stock') }} atau kurang</h2>
         @if ($lowStock->isEmpty())
@@ -91,4 +103,5 @@
             </div>
         @endif
     </section>
+    </div>
 </x-admin>

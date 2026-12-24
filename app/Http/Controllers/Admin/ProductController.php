@@ -8,14 +8,20 @@ use App\Models\Product;
 use App\Support\Slug;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = $request->validate(['q' => ['nullable', 'string', 'max:100']])['q'] ?? null;
+
         return view('admin.products.index', [
-            'products' => Product::with('category', 'images')->withSum('variants', 'stock')->latest('id')->paginate(20),
+            'products' => Product::with('category', 'images')->withSum('variants', 'stock')
+                ->when($search, fn ($query) => $query->whereLike('name', '%'.addcslashes($search, '%_\\').'%'))
+                ->latest('id')->paginate(20)->withQueryString(),
+            'search' => $search,
         ]);
     }
 
@@ -55,6 +61,10 @@ class ProductController extends Controller
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'price' => ['required', 'integer', 'min:0', 'max:1000000000'],
             'description' => ['required', 'string', 'max:5000'],
+            'material' => ['nullable', 'string', 'max:200'],
+            'fit' => ['nullable', 'string', 'max:200'],
+            'care' => ['nullable', 'string', 'max:1000'],
+            'size_guide' => ['nullable', Rule::in(array_keys(config('shop.size_guides')))],
         ]) + ['is_active' => $request->boolean('is_active')];
     }
 }

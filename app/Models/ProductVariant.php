@@ -19,6 +19,17 @@ class ProductVariant extends Model
         return $this->belongsTo(Product::class);
     }
 
+    /** Mengubah stok dan mencatat alasannya. Panggil di dalam transaksi agar catatannya selalu cocok. */
+    public function moveStock(int $change, string $reason, ?Order $order = null, ?User $user = null): void
+    {
+        self::whereKey($this->id)->increment('stock', $change);
+        $this->stock = self::whereKey($this->id)->value('stock');
+        $this->syncOriginalAttribute('stock');
+
+        (new StockMovement(['change' => $change, 'stock_after' => $this->stock, 'reason' => $reason, 'order_id' => $order?->id, 'user_id' => $user?->id]))
+            ->variant()->associate($this)->save();
+    }
+
     /** Butuh relasi product. */
     public function label(): string
     {

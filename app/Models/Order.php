@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Notifications\OrderUpdated;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class Order extends Model
 {
@@ -52,6 +54,13 @@ class Order extends Model
         return $this->hasOne(Payment::class);
     }
 
+    /** Mengirim kabar ke pembeli. Email yang gagal dicatat di log dan tidak mengganggu pesanan. */
+    // shortcut: dikirim langsung, jadi halaman menunggu server email. Pakai antrean jika mulai terasa lambat.
+    public function notifyBuyer(): void
+    {
+        rescue(fn () => $this->user->notify(new OrderUpdated($this)));
+    }
+
     public function needsRefund(): bool
     {
         return in_array($this->status, ['cancelled', 'expired']) && in_array($this->payment?->status, Payment::RECEIVED);
@@ -81,7 +90,7 @@ class Order extends Model
             }
 
             foreach ($this->items()->orderBy('product_variant_id')->get() as $item) {
-                ProductVariant::whereKey($item->product_variant_id)->increment('stock', $item->quantity);
+                ProductVariant::findOrFail($item->product_variant_id)->moveStock($item->quantity, 'Pesanan '.Str::lower(self::STATUSES[$status]), $this);
             }
 
             return true;

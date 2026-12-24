@@ -1,5 +1,9 @@
 <x-admin title="Produk">
     <x-slot:actions><a href="{{ route('admin.products.create') }}" class="btn"><x-icon name="plus" /> Tambah produk</a></x-slot:actions>
+    <x-admin-search :$search placeholder="Nama produk" />
+    @if ($products->isEmpty())
+        <p class="panel text-soft">Tidak ada produk yang cocok.</p>
+    @else
     <div class="overflow-x-auto rounded-xl bg-white ring-1 ring-line">
         <table class="table">
             <thead><tr><th scope="col">Produk</th><th scope="col">Kategori</th><th scope="col">Status</th><th scope="col" class="num">Total stok</th><th scope="col" class="num">Harga</th></tr></thead>
@@ -17,4 +21,5 @@
         </table>
     </div>
     <x-pages :items="$products" />
+    @endif
 </x-admin>

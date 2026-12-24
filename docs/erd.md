@@ -13,6 +13,9 @@ erDiagram
     product_variants ||--o{ cart_items : dipilih
     product_variants ||--o{ order_items : dibeli
     orders ||--|{ order_items : berisi
+    product_variants ||--o{ stock_movements : mencatat
+    orders |o--o{ stock_movements : menyebabkan
+    users |o--o{ stock_movements : menyesuaikan
     orders ||--o| payments : dibayar
 
     users {
@@ -40,6 +43,7 @@ erDiagram
         string slug UK
         string starts_at "nullable, jam seperti 16.30"
         string tagline "nullable"
+        string photo "nullable"
     }
     products {
         bigint id PK
@@ -49,6 +53,10 @@ erDiagram
         text description
         int price "unsigned, rupiah"
         boolean is_active
+        string material "nullable"
+        string fit "nullable"
+        text care "nullable"
+        string size_guide "nullable, kunci di config/shop.php"
     }
     product_variants {
         bigint id PK
@@ -66,6 +74,23 @@ erDiagram
         string alt_text
         string color "nullable, sama dengan warna varian"
         int sort_order "terkecil = foto utama"
+    }
+    stock_movements {
+        bigint id PK
+        bigint product_variant_id FK
+        bigint order_id FK "nullable"
+        bigint user_id FK "nullable, admin"
+        int change "positif atau negatif"
+        int stock_after "unsigned"
+        string reason
+    }
+    messages {
+        bigint id PK
+        string name
+        string email
+        string order_number "nullable, teks bebas"
+        text body
+        datetime handled_at "nullable"
     }
     cart_items {
         bigint id PK

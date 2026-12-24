@@ -4,11 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
 {
+    /** nilai di alamat => [label, urutan] */
+    public const SORTS = [
+        'terbaru' => ['Terbaru', ['created_at', 'desc']],
+        'termurah' => ['Harga terendah', ['price', 'asc']],
+        'termahal' => ['Harga tertinggi', ['price', 'desc']],
+    ];
+
     public function home(): View
     {
         $sessions = Category::scheduled()
@@ -24,7 +34,11 @@ class CatalogController extends Controller
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'kategori' => ['nullable', 'string', 'max:255'],
+            'ukuran' => ['nullable', 'string', 'max:20'],
+            'urut' => ['nullable', Rule::in(array_keys(self::SORTS))],
         ]);
+        $size = $filters['ukuran'] ?? null;
+        $sort = $filters['urut'] ?? null;
         $search = $filters['q'] ?? null;
         $category = $filters['kategori'] ?? null;
 
@@ -32,10 +46,14 @@ class CatalogController extends Controller
             'products' => Product::where('is_active', true)
                 ->when($search, fn ($query) => $query->whereLike('name', '%'.addcslashes($search, '%_\\').'%'))
                 ->when($category, fn ($query) => $query->whereRelation('category', 'slug', $category))
+                ->when($size, fn ($query) => $query->whereHas('variants', fn ($variant) => $variant->where('is_active', true)->where('size', $size)->where('stock', '>', 0)))
                 ->with('images')->withSum($this->sellable(), 'stock')
-                ->orderBy('id')->paginate(9)->withQueryString(),
+                ->orderBy(...self::SORTS[$sort][1] ?? ['id'])->orderBy('id')->paginate(9)->withQueryString(),
             'categories' => Category::scheduled()->get(),
+            'sizes' => ProductVariant::where('is_active', true)->groupBy('size')->orderByRaw('min(id)')->pluck('size'),
             'search' => $search,
+            'size' => $size,
+            'sort' => $sort,
             'category' => $category,
         ]);
     }
@@ -50,6 +68,14 @@ class CatalogController extends Controller
                 ->with('images')->withSum($this->sellable(), 'stock')->orderBy('id')->take(3)->get(),
             'colors' => $product->variants()->where('is_active', true)->orderBy('id')->get()->groupBy('color'),
         ]);
+    }
+
+    public function sitemap(): Response
+    {
+        return response()->view('sitemap', [
+            'categories' => Category::scheduled()->get(),
+            'products' => Product::where('is_active', true)->orderBy('id')->get(),
+        ])->header('Content-Type', 'application/xml');
     }
 
     private function sellable(): array

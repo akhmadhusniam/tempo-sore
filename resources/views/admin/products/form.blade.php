@@ -23,6 +23,21 @@
                 <label for="description" class="mb-1.5 block font-medium">Deskripsi</label>
                 <textarea id="description" name="description" rows="4" maxlength="5000" required class="input">{{ old('description', $product->description) }}</textarea>
             </div>
+            <x-field name="material" label="Bahan" :value="$product->material" :required="false" maxlength="200" />
+            <x-field name="fit" label="Potongan" :value="$product->fit" :required="false" maxlength="200" />
+            <div class="sm:col-span-2">
+                <label for="care" class="mb-1.5 block font-medium">Perawatan</label>
+                <textarea id="care" name="care" rows="2" maxlength="1000" class="input">{{ old('care', $product->care) }}</textarea>
+            </div>
+            <div class="sm:col-span-2">
+                <label for="size_guide" class="mb-1.5 block font-medium">Panduan ukuran</label>
+                <select id="size_guide" name="size_guide" class="input">
+                    <option value="">Tidak ditampilkan</option>
+                    @foreach (config('shop.size_guides') as $key => $guide)
+                        <option value="{{ $key }}" @selected(old('size_guide', $product->size_guide) === $key)>{{ $guide['label'] }}</option>
+                    @endforeach
+                </select>
+            </div>
             <label class="flex min-h-11 items-center gap-2"><input type="checkbox" name="is_active" value="1" class="size-4 accent-court" @checked(old('_token') ? old('is_active') : $product->is_active)> Tampilkan di toko</label>
             <button class="btn sm:justify-self-end">Simpan produk</button>
         </form>
@@ -67,7 +82,7 @@
 
     @if ($product->exists)
         <section id="varian" class="mt-6 overflow-hidden rounded-xl bg-white ring-1 ring-line" aria-labelledby="judul-varian">
-            <h2 id="judul-varian" class="px-4 pt-5 pb-3 text-2xl">Varian dan stok</h2>
+            <div class="flex items-baseline justify-between px-4 pt-5 pb-3"><h2 id="judul-varian" class="text-2xl">Varian dan stok</h2><a href="{{ route('admin.stock.index', ['q' => $product->name]) }}" class="link">Riwayat stok</a></div>
             @if ($product->variants->isNotEmpty())
                 <div class="overflow-x-auto">
                     <table class="table">

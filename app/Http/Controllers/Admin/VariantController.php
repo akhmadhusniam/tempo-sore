@@ -15,13 +15,15 @@ class VariantController extends Controller
 {
     public function store(Request $request, Product $product): RedirectResponse
     {
-        $product->variants()->create($request->validate([
+        $data = $request->validate([
             'sku' => ['required', 'string', 'max:100', 'unique:product_variants'],
             'color' => ['required', 'string', 'max:50'],
             'size' => ['required', 'string', 'max:20', Rule::unique('product_variants')
                 ->where('product_id', $product->id)->where('color', $request->input('color'))],
             'stock' => ['required', 'integer', 'min:0', 'max:1000000'],
-        ], ['size.unique' => 'Ukuran dan warna ini sudah ada di produk ini.']));
+        ], ['size.unique' => 'Ukuran dan warna ini sudah ada di produk ini.']);
+
+        DB::transaction(fn () => $product->variants()->create(['stock' => 0] + $data)->moveStock((int) $data['stock'], 'Stok awal', user: $request->user()));
 
         return back()->with('status', 'Varian ditambahkan.');
     }
@@ -33,13 +35,17 @@ class VariantController extends Controller
 
         DB::transaction(function () use ($request, $variant, $data) {
             $variant = ProductVariant::lockForUpdate()->findOrFail($variant->id);
-            $stock = $variant->stock + (int) ($data['adjustment'] ?? 0);
+            $change = (int) ($data['adjustment'] ?? 0);
 
-            if ($stock < 0) {
+            if ($variant->stock + $change < 0) {
                 throw ValidationException::withMessages(['adjustment' => "Stok {$variant->sku} hanya {$variant->stock}, tidak bisa dikurangi sebanyak itu."]);
             }
 
-            $variant->update(['stock' => $stock, 'is_active' => $request->boolean('is_active')]);
+            if ($change) {
+                $variant->moveStock($change, 'Penyesuaian admin', user: $request->user());
+            }
+
+            $variant->update(['is_active' => $request->boolean('is_active')]);
         });
 
         return back()->with('status', 'Varian diperbarui.');

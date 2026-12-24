@@ -41,6 +41,8 @@ class CheckoutController extends Controller
 
         $order = $placeOrder($request->user(), $address, (int) $data['total']);
 
+        $order?->notifyBuyer();
+
         return $order
             ? redirect()->route('orders.show', $order)->with('status', 'Pesanan dibuat. Selesaikan pembayaran sebelum batas waktunya.')
             : redirect()->route('orders.index');

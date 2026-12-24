@@ -34,7 +34,10 @@
             <h2 class="mb-5 text-2xl">Total pesanan</h2>
             <x-totals :$subtotal :$shipping :$total />
             <button class="btn mt-6 w-full">Buat pesanan</button>
-            <p class="mt-4 text-sm text-muted">Pembayaran memakai mode uji Midtrans. Tidak ada uang sungguhan yang ditagih dan barang tidak dikirim.</p>
+            <p class="mt-4 text-sm text-muted">Dengan membuat pesanan, Anda menyetujui <a href="{{ route('help.returns') }}" class="link">ketentuan penukaran</a>.</p>
+            @sandbox
+                <p class="mt-4 text-sm text-muted">Pembayaran memakai mode uji Midtrans. Tidak ada uang sungguhan yang ditagih dan barang tidak dikirim.</p>
+            @endsandbox
         </div>
     </form>
 </x-layout>

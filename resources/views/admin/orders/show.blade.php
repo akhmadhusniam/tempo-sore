@@ -1,5 +1,12 @@
 <x-admin :title="$order->order_number">
-    <x-slot:actions><x-status :$order /></x-slot:actions>
+    <x-slot:actions>
+        <div class="flex items-center gap-3">
+            <x-status :$order />
+            @if (in_array($order->status, \App\Models\Order::SOLD))
+                <a href="{{ route('admin.orders.label', $order) }}" target="_blank" class="btn btn-line"><x-icon name="print" /> Label kirim</a>
+            @endif
+        </div>
+    </x-slot:actions>
     <x-errors />
     @if ($order->needsRefund())
         <p role="alert" class="mb-6 rounded-lg bg-[#fdecea] px-4 py-3 text-bad">Perlu refund: pembayaran masuk setelah pesanan ditutup. Kembalikan dananya lewat dashboard Midtrans.</p>
@@ -31,7 +38,7 @@
             @endif
             <div class="panel">
                 <h2 class="mb-3 text-2xl">Pembeli</h2>
-                <p>{{ $order->user->name }} <span class="text-soft">{{ $order->user->email }}</span></p>
+                <p><a href="{{ route('admin.customers.show', $order->user_id) }}" class="link font-medium">{{ $order->user->name }}</a> <span class="text-soft">{{ $order->user->email }}</span></p>
                 <p class="mt-4"><span class="font-medium">{{ $order->recipient_name }}</span> <span class="text-soft">{{ $order->phone }}</span></p>
                 <p class="text-soft">{{ $order->shipping_address }}</p>
             </div>

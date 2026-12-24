@@ -17,7 +17,7 @@
                         @csrf
                         <button class="link min-h-11 w-full text-soft">Batalkan pesanan</button>
                     </form>
-                    <p class="mt-2 text-sm text-muted">Mode uji Midtrans, tidak ada uang sungguhan yang ditagih. Baru saja membayar? Status berubah setelah Midtrans mengirim konfirmasi.</p>
+                    <p class="mt-2 text-sm text-muted">@sandbox Mode uji Midtrans, tidak ada uang sungguhan yang ditagih. @endsandbox Baru saja membayar? Status berubah setelah Midtrans mengirim konfirmasi.</p>
                 @elseif ($order->status === 'paid')
                     <p class="mt-4">Pembayaran diterima. Pesanan sedang disiapkan.</p>
                 @elseif ($order->status === 'shipped')
@@ -40,6 +40,7 @@
                 <p><span class="font-medium">{{ $order->recipient_name }}</span> <span class="text-soft">{{ $order->phone }}</span></p>
                 <p class="text-soft">{{ $order->shipping_address }}</p>
             </div>
+            <p class="text-soft">Ada masalah dengan pesanan ini? <a href="{{ route('contact', ['pesanan' => $order->order_number]) }}" class="link text-ink">Hubungi kami</a></p>
         </div>
     </div>
 </x-layout>

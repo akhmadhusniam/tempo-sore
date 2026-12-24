@@ -40,12 +40,23 @@
     @foreach ($sessions as $session)
         @php($flip = $loop->odd)
         <section id="sesi-{{ $session->slug }}" aria-labelledby="judul-{{ $session->slug }}" class="wrap scroll-mt-4 py-12 last:pb-24 lg:py-16">
-            <div class="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-                <h2 id="judul-{{ $session->slug }}" class="flex flex-wrap items-baseline gap-x-4 text-5xl sm:text-6xl">
-                    <span class="clock text-court">{{ $session->starts_at }}</span> {{ $session->name }}
-                </h2>
-                <a href="{{ route('products.index', ['kategori' => $session->slug]) }}" class="link min-h-11 content-end">Semua {{ $session->products_count }} produk {{ $session->name }}</a>
-            </div>
+            @if ($session->photo)
+                <div class="on-court relative mb-8 overflow-hidden rounded-2xl bg-[#1b5695] text-white">
+                    <img src="{{ $session->photoUrl() }}" alt="Padanan {{ $session->name }} di lapangan" loading="lazy" width="2000" height="800" class="aspect-[5/4] w-full object-cover object-[76%_50%] sm:aspect-[5/2]">
+                    <div class="p-5 sm:absolute sm:inset-y-0 sm:left-0 sm:flex sm:w-[38%] sm:flex-col sm:justify-center sm:p-8 lg:p-12">
+                        <h2 id="judul-{{ $session->slug }}" class="text-5xl lg:text-6xl"><span class="clock block text-6xl text-ball lg:text-8xl">{{ $session->starts_at }}</span> {{ $session->name }}</h2>
+                        <p class="mt-3 text-white/90 lg:text-lg">{{ $session->tagline }}</p>
+                        <a href="{{ route('products.index', ['kategori' => $session->slug]) }}" class="mt-3 inline-flex min-h-11 items-center underline underline-offset-4 lg:mt-5">Semua {{ $session->products_count }} produk {{ $session->name }}</a>
+                    </div>
+                </div>
+            @else
+                <div class="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+                    <h2 id="judul-{{ $session->slug }}" class="flex flex-wrap items-baseline gap-x-4 text-5xl sm:text-6xl">
+                        <span class="clock text-court">{{ $session->starts_at }}</span> {{ $session->name }}
+                    </h2>
+                    <a href="{{ route('products.index', ['kategori' => $session->slug]) }}" class="link min-h-11 content-end">Semua {{ $session->products_count }} produk {{ $session->name }}</a>
+                </div>
+            @endif
             <div class="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6">
                 @foreach ($session->products as $product)
                     <x-product-card :$product :wide="$loop->first" @class([

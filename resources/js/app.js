@@ -32,3 +32,9 @@ const menus = document.querySelectorAll('header details');
 const closeMenus = (target) => menus.forEach((menu) => menu.contains(target) || menu.removeAttribute('open'));
 document.addEventListener('click', (event) => closeMenus(event.target));
 document.addEventListener('keydown', (event) => event.key === 'Escape' && closeMenus(null));
+
+// Filter katalog langsung diterapkan; tombolnya hanya dibutuhkan tanpa JavaScript.
+document.querySelectorAll('form[data-autosubmit]').forEach((form) => {
+    form.querySelector('button').hidden = true;
+    form.addEventListener('change', () => form.requestSubmit());
+});
