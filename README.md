@@ -39,6 +39,10 @@ Di lingkungan `local`, seeder juga membuat akun pengembangan `admin@example.com`
 php artisan admin:create
 ```
 
+## Email
+
+Secara bawaan (`MAIL_MAILER=log`) email verifikasi dan reset password ditulis ke `storage/logs/laravel.log`, tidak benar-benar dikirim. Di server, isi `MAIL_*` di `.env` dengan data SMTP dan ganti `MAIL_FROM_ADDRESS`.
+
 ## Pembayaran
 
 1. Isi `MIDTRANS_SERVER_KEY` di `.env` dengan Server Key sandbox dari dashboard Midtrans.

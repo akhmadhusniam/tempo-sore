@@ -21,6 +21,20 @@ Sebagai pembeli, saya ingin menyimpan alamat agar tidak mengetik ulang saat chec
 - [x] Alamat milik pembeli lain tidak bisa dilihat atau diubah.
 - [x] Mengubah atau menghapus alamat tidak mengubah pesanan lama.
 
+### US-12 Lupa password
+Sebagai pembeli, saya ingin mengatur ulang password lewat email agar bisa masuk lagi.
+
+- [x] Jawaban form sama, baik email terdaftar maupun tidak.
+- [x] Tautan berlaku 60 menit dan hanya bisa dipakai sekali.
+- [x] Setelah password diganti, sesi di perangkat lain berakhir.
+
+### US-13 Verifikasi email
+Sebagai pemilik toko, saya ingin email pembeli terverifikasi agar kabar pesanan sampai.
+
+- [x] Email verifikasi dikirim saat mendaftar dan bisa diminta ulang.
+- [x] Pembeli yang belum terverifikasi bisa mengisi keranjang, tetapi tidak bisa checkout.
+- [x] Gagal mengirim email tidak menggagalkan pendaftaran.
+
 ## Katalog
 
 ### US-03 Melihat dan mencari produk

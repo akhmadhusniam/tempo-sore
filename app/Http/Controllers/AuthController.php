@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -18,14 +19,17 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            // bcrypt hanya memakai 72 byte pertama
-            'password' => ['required', 'string', 'confirmed', Password::min(8)->max(72)],
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
-        Auth::login(User::create($data));
+        $user = User::create($data);
+        Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('home'));
+        // Mengirim email verifikasi. Jika gagal, akun tetap jadi dan emailnya bisa diminta lagi.
+        rescue(fn () => event(new Registered($user)));
+
+        return redirect()->intended(route('home'))->with('status', 'Akun dibuat. Buka tautan verifikasi yang kami kirim ke email Anda.');
     }
 
     public function login(Request $request): RedirectResponse

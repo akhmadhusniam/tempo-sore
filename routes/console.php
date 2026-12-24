@@ -28,7 +28,7 @@ Artisan::command('admin:create', function () {
         return 1;
     }
 
-    User::forceCreate($data + ['role' => 'admin']);
+    User::forceCreate($data + ['role' => 'admin', 'email_verified_at' => now()]);
     $this->info('Admin dibuat.');
 
     return 0;

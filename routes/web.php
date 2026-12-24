@@ -6,8 +6,10 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\MidtransWebhookController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PasswordResetController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [CatalogController::class, 'home'])->name('home');
@@ -17,16 +19,26 @@ Route::get('/produk/{product:slug}', [CatalogController::class, 'show'])->name('
 Route::middleware('guest')->group(function () {
     Route::view('/daftar', 'auth.register')->name('register');
     Route::view('/masuk', 'auth.login')->name('login');
+    Route::view('/lupa-password', 'auth.forgot-password')->name('password.request');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
 
     // Batas per IP, untuk percobaan yang berganti-ganti email.
     Route::middleware('throttle:20,1')->group(function () {
         Route::post('/daftar', [AuthController::class, 'register']);
         Route::post('/masuk', [AuthController::class, 'login']);
+        Route::post('/lupa-password', [PasswordResetController::class, 'send'])->name('password.email');
+        Route::post('/reset-password', [PasswordResetController::class, 'update'])->name('password.update');
     });
 });
 
 Route::middleware('auth')->group(function () {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/verifikasi-email', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::middleware('throttle:6,1')->group(function () {
+        Route::get('/verifikasi-email/{id}/{hash}', [EmailVerificationController::class, 'verify'])->middleware('signed')->name('verification.verify');
+        Route::post('/verifikasi-email', [EmailVerificationController::class, 'send'])->name('verification.send');
+    });
 
     Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
     Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
@@ -36,8 +48,10 @@ Route::middleware('auth')->group(function () {
     Route::resource('alamat', AddressController::class)->except('show')
         ->parameters(['alamat' => 'address'])->names('addresses')->whereNumber('address');
 
-    Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout');
-    Route::post('/checkout', [CheckoutController::class, 'store']);
+    Route::middleware('verified')->group(function () {
+        Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout');
+        Route::post('/checkout', [CheckoutController::class, 'store']);
+    });
 
     Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');

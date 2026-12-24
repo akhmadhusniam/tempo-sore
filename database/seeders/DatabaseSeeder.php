@@ -14,8 +14,8 @@ class DatabaseSeeder extends Seeder
     {
         // Password-nya diketahui umum. Di server publik, buat admin lewat `php artisan admin:create`.
         if (app()->environment('local', 'testing')) {
-            User::forceCreate(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'password', 'role' => 'admin']);
-            User::forceCreate(['name' => 'Pembeli', 'email' => 'pembeli@example.com', 'password' => 'password', 'role' => 'customer']);
+            User::forceCreate(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'password', 'email_verified_at' => now(), 'role' => 'admin']);
+            User::forceCreate(['name' => 'Pembeli', 'email' => 'pembeli@example.com', 'password' => 'password', 'email_verified_at' => now(), 'role' => 'customer']);
         }
 
         // nama warna => [warna kain, warna aksen, latar]

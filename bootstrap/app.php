@@ -11,6 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Mengganti password mengeluarkan akun dari semua perangkat lain.
+        $middleware->authenticateSessions();
+        // Tautan di email memakai host dari request, jadi host palsu harus ditolak.
+        $middleware->trustHosts();
         // Midtrans tidak punya token CSRF; keasliannya diperiksa lewat signature.
         $middleware->validateCsrfTokens(except: ['webhook/midtrans']);
     })
