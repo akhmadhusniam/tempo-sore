@@ -43,7 +43,7 @@ return new class extends Migration
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('order_id')->unique()->constrained()->restrictOnDelete();
-            $table->string('snap_token');
+            $table->string('redirect_url')->nullable();
             $table->string('transaction_id')->nullable()->unique();
             $table->string('payment_type')->nullable();
             $table->string('status');

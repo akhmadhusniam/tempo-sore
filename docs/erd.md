@@ -1,4 +1,4 @@
-# ERD: Toko Baju
+# ERD: Tempo Sore
 
 Kolom `created_at` dan `updated_at` ada di semua tabel dan tidak digambar. Tabel bawaan Laravel (session, reset password, dan lainnya) juga tidak digambar.
 
@@ -100,7 +100,7 @@ erDiagram
     payments {
         bigint id PK
         bigint order_id FK, UK
-        string snap_token
+        string redirect_url "nullable, halaman bayar Midtrans"
         string transaction_id "nullable, unik"
         string payment_type "nullable"
         string status "status dari Midtrans"
@@ -125,5 +125,5 @@ erDiagram
 - **Uang disimpan sebagai bilangan bulat rupiah**, bukan `float`, agar tidak ada selisih pembulatan.
 - **Pesanan menyimpan salinan** alamat, nama produk, dan harga, agar riwayat tidak berubah saat data asal diedit.
 - **Stok dikurangi saat checkout** dan dikembalikan saat batal/kedaluwarsa. Pengembalian hanya dilakukan bersama perubahan status dari `pending_payment`, dengan baris pesanan dikunci, sehingga terjadi tepat satu kali.
-- **`orders.order_number` dipakai sebagai `order_id` Midtrans.** Satu pesanan punya satu baris pembayaran, dibuat setelah Snap token berhasil didapat.
+- **`orders.order_number` dipakai sebagai `order_id` Midtrans.** Satu pesanan punya satu baris pembayaran, dibuat setelah Midtrans memberi alamat halaman bayar.
 - **"Perlu refund" tidak butuh kolom sendiri**: pesanan `cancelled`/`expired` dengan pembayaran berstatus `settlement` atau `capture`.

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
@@ -17,18 +18,30 @@ class DatabaseSeeder extends Seeder
             User::forceCreate(['name' => 'Pembeli', 'email' => 'pembeli@example.com', 'password' => 'password', 'role' => 'customer']);
         }
 
+        // nama warna => [warna kain, warna aksen, latar]
+        $palette = [
+            'Hijau' => ['#23573f', '#f26b38', '#dfe8dc'],
+            'Senja' => ['#f26b38', '#fbe3c8', '#f8dfcf'],
+            'Gading' => ['#f3ecd9', '#23573f', '#cfd9cb'],
+            'Hitam' => ['#1d1f1e', '#f26b38', '#dcdcd4'],
+            'Biru' => ['#35548f', '#f3ecd9', '#d9e0ec'],
+        ];
+
         $catalog = [
-            'Kaos' => [
-                ['Kaos Polos Katun', 89000, ['Hitam', 'Putih'], 'Kaos katun combed 30s, adem untuk dipakai harian.'],
-                ['Kaos Garis Lengan Panjang', 129000, ['Navy', 'Krem'], 'Kaos lengan panjang motif garis dengan potongan reguler.'],
+            'Lari' => [
+                ['Kaos Lari Lintas', 189000, 'tee', ['Hijau', 'Gading'], 'Kaos lari ringan yang cepat kering. Potongan reguler dengan ruang gerak di bahu, enak dipakai dari pemanasan sampai putaran terakhir.'],
+                ['Singlet Putaran', 159000, 'singlet', ['Senja', 'Hitam'], 'Singlet tipis berlubang udara untuk lari sore yang masih gerah. Lubang lengan lebar agar ayunan tangan bebas.'],
+                ['Celana Pendek Laju 5 Inci', 199000, 'shorts', ['Hitam', 'Biru'], 'Celana lari 5 inci dengan lapisan dalam dan saku belakang beritsleting untuk kunci atau kartu.'],
             ],
-            'Kemeja' => [
-                ['Kemeja Linen Santai', 219000, ['Putih', 'Olive'], 'Kemeja linen ringan berpotongan longgar.'],
-                ['Kemeja Flanel Kotak', 199000, ['Merah', 'Navy'], 'Kemeja flanel lembut bermotif kotak.'],
+            'Lapangan' => [
+                ['Polo Baseline', 249000, 'polo', ['Gading', 'Hijau'], 'Polo rajut ringan untuk padel dan tenis. Kerahnya tetap rapi setelah pertandingan selesai.'],
+                ['Rok Rally', 229000, 'skirt', ['Hijau', 'Gading'], 'Rok lipit dengan celana dalam menyatu dan saku bola di sisi kanan.'],
+                ['Celana Pendek Servis', 219000, 'shorts', ['Gading', 'Hijau'], 'Celana lapangan dengan saku dalam dan bahan yang lentur ke empat arah.'],
             ],
-            'Jaket' => [
-                ['Hoodie Fleece', 259000, ['Hitam', 'Abu'], 'Hoodie fleece tebal dengan saku depan.'],
-                ['Jaket Denim Klasik', 349000, ['Biru', 'Hitam'], 'Jaket denim kancing depan yang awet dipakai.'],
+            'Santai' => [
+                ['Kaos Boxy Selepas Main', 179000, 'boxy', ['Hitam', 'Gading'], 'Kaos katun tebal berpotongan boxy dengan grafis matahari sore. Untuk ngopi setelah main.'],
+                ['Crewneck Jeda', 329000, 'crew', ['Biru', 'Senja'], 'Crewneck katun yang lembut di dalam, pas untuk turun dari motor saat angin sore mulai dingin.'],
+                ['Windbreaker Senja', 429000, 'jacket', ['Hijau', 'Hitam'], 'Jaket tipis penahan angin yang bisa dilipat ke dalam sakunya sendiri.'],
             ],
         ];
 
@@ -36,7 +49,7 @@ class DatabaseSeeder extends Seeder
         foreach ($catalog as $categoryName => $products) {
             $category = Category::create(['name' => $categoryName, 'slug' => Str::slug($categoryName)]);
 
-            foreach ($products as [$name, $price, $colors, $description]) {
+            foreach ($products as [$name, $price, $shape, $colors, $description]) {
                 $product = $category->products()->create([
                     'name' => $name,
                     'slug' => Str::slug($name),
@@ -46,9 +59,13 @@ class DatabaseSeeder extends Seeder
                 $number++;
 
                 foreach ($colors as $colorIndex => $color) {
+                    $path = 'products/'.$product->slug.'-'.Str::slug($color).'.svg';
+                    Storage::disk('public')->put($path, GarmentArt::svg($shape, ...$palette[$color]));
+                    $product->images()->create(['path' => $path, 'alt_text' => "$name warna $color", 'sort_order' => $colorIndex]);
+
                     foreach (['S', 'M', 'L', 'XL'] as $sizeIndex => $size) {
                         $product->variants()->create([
-                            'sku' => sprintf('TB-%03d-%s-%s', $number, strtoupper($color), $size),
+                            'sku' => sprintf('TS-%03d-%s-%s', $number, Str::upper(Str::substr($color, 0, 3)), $size),
                             'size' => $size,
                             'color' => $color,
                             // Sengaja ada yang habis (0) dan menipis (4) agar semua tampilan stok terwakili.

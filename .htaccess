@@ -2,5 +2,5 @@
 # sehingga .env dan kode tidak bisa diunduh. Aset baru di public/ harus didaftarkan di sini.
 Options -Indexes
 RewriteEngine On
-RewriteRule ^((build|storage)/.*|favicon\.ico|robots\.txt)$ public/$1 [L]
+RewriteRule ^((build|storage)/.*|favicon\.(ico|svg)|robots\.txt)$ public/$1 [L]
 RewriteRule !^index\.php$ index.php [L]

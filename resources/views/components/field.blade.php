@@ -1,11 +1,11 @@
-@props(['name', 'label', 'type' => 'text'])
+@props(['name', 'label', 'type' => 'text', 'value' => null, 'id' => $name])
 <div>
-    <label for="{{ $name }}" class="mb-1 block font-medium">{{ $label }}</label>
-    <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" required
-        @if ($type !== 'password') value="{{ old($name) }}" @endif
-        @error($name) aria-invalid="true" aria-describedby="{{ $name }}-error" @enderror
-        {{ $attributes->class('w-full rounded border border-stone-400 bg-white px-3 py-2') }}>
+    <label for="{{ $id }}" class="mb-1 block font-medium">{{ $label }}</label>
+    <input id="{{ $id }}" name="{{ $name }}" type="{{ $type }}"
+        @if (! in_array($type, ['password', 'file'])) value="{{ old($name, $value) }}" @endif
+        @error($name) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror
+        {{ $attributes->merge(['required' => true])->class('input') }}>
     @error($name)
-        <p id="{{ $name }}-error" class="mt-1 text-sm text-red-700">{{ $message }}</p>
+        <p id="{{ $id }}-error" class="mt-1 text-sm text-red-700">{{ $message }}</p>
     @enderror
 </div>

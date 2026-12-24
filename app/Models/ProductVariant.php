@@ -18,4 +18,10 @@ class ProductVariant extends Model
     {
         return $this->belongsTo(Product::class);
     }
+
+    /** Butuh relasi product. */
+    public function label(): string
+    {
+        return "{$this->product->name} ({$this->color}, {$this->size})";
+    }
 }

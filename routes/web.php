@@ -1,9 +1,18 @@
 <?php
 
+use App\Http\Controllers\AddressController;
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\MidtransWebhookController;
+use App\Http\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home')->name('home');
+Route::get('/', [CatalogController::class, 'home'])->name('home');
+Route::get('/produk', [CatalogController::class, 'index'])->name('products.index');
+Route::get('/produk/{product:slug}', [CatalogController::class, 'show'])->name('products.show');
 
 Route::middleware('guest')->group(function () {
     Route::view('/daftar', 'auth.register')->name('register');
@@ -16,8 +25,49 @@ Route::middleware('guest')->group(function () {
     });
 });
 
-Route::post('/keluar', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+Route::middleware('auth')->group(function () {
+    Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
+    Route::patch('/keranjang/{item}', [CartController::class, 'update'])->whereNumber('item')->name('cart.update');
+    Route::delete('/keranjang/{item}', [CartController::class, 'destroy'])->whereNumber('item')->name('cart.destroy');
+
+    Route::resource('alamat', AddressController::class)->except('show')
+        ->parameters(['alamat' => 'address'])->names('addresses')->whereNumber('address');
+
+    Route::get('/checkout', [CheckoutController::class, 'create'])->name('checkout');
+    Route::post('/checkout', [CheckoutController::class, 'store']);
+
+    Route::get('/pesanan', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/pesanan/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/pesanan/{order}/bayar', [OrderController::class, 'pay'])->name('orders.pay');
+    Route::post('/pesanan/{order}/batal', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('/pesanan/{order}/terima', [OrderController::class, 'receive'])->name('orders.receive');
+});
+
+Route::post('/webhook/midtrans', MidtransWebhookController::class)->name('webhook.midtrans');
 
 Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::view('/', 'admin.dashboard')->name('dashboard');
+    Route::get('/', Admin\DashboardController::class)->name('dashboard');
+
+    Route::get('/kategori', [Admin\CategoryController::class, 'index'])->name('categories.index');
+    Route::post('/kategori', [Admin\CategoryController::class, 'store'])->name('categories.store');
+    Route::patch('/kategori/{category}', [Admin\CategoryController::class, 'update'])->name('categories.update');
+    Route::delete('/kategori/{category}', [Admin\CategoryController::class, 'destroy'])->name('categories.destroy');
+
+    Route::resource('produk', Admin\ProductController::class)->except('show', 'destroy')
+        ->parameters(['produk' => 'product'])->names('products');
+    Route::post('/produk/{product}/varian', [Admin\VariantController::class, 'store'])->name('variants.store');
+    Route::patch('/varian/{variant}', [Admin\VariantController::class, 'update'])->name('variants.update');
+    Route::post('/produk/{product}/foto', [Admin\ImageController::class, 'store'])->name('images.store');
+    Route::delete('/foto/{image}', [Admin\ImageController::class, 'destroy'])->name('images.destroy');
+
+    Route::get('/pesanan', [Admin\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/pesanan/{order}', [Admin\OrderController::class, 'show'])->name('orders.show');
+    Route::post('/pesanan/{order}/kirim', [Admin\OrderController::class, 'ship'])->name('orders.ship');
+    Route::post('/pesanan/{order}/selesai', [Admin\OrderController::class, 'complete'])->name('orders.complete');
 });
+
+// Agar halaman 404 tetap mengenali pengguna yang sedang login.
+Route::fallback(fn () => abort(404));

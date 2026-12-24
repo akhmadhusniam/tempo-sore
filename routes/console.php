@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
@@ -31,3 +33,10 @@ Artisan::command('admin:create', function () {
 
     return 0;
 })->purpose('Membuat akun admin');
+
+Artisan::command('orders:expire', function () {
+    Order::where('status', 'pending_payment')->where('expires_at', '<=', now())
+        ->eachById(fn (Order $order) => $order->release('expired'));
+})->purpose('Menutup pesanan yang lewat batas bayar dan mengembalikan stoknya');
+
+Schedule::command('orders:expire')->everyMinute();

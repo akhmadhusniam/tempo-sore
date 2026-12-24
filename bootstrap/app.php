@@ -11,7 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Midtrans tidak punya token CSRF; keasliannya diperiksa lewat signature.
+        $middleware->validateCsrfTokens(except: ['webhook/midtrans']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

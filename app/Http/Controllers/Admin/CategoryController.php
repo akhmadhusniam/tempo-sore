@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Support\Slug;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class CategoryController extends Controller
+{
+    public function index(): View
+    {
+        return view('admin.categories.index', ['categories' => Category::withCount('products')->orderBy('id')->get()]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['name' => ['required', 'string', 'max:100', 'unique:categories']]);
+        Category::create($data + ['slug' => Slug::unique(Category::class, $data['name'])]);
+
+        return back()->with('status', 'Kategori ditambahkan.');
+    }
+
+    public function update(Request $request, Category $category): RedirectResponse
+    {
+        $category->update($request->validate(['name' => ['required', 'string', 'max:100', Rule::unique('categories')->ignore($category)]]));
+
+        return back()->with('status', 'Kategori diperbarui.');
+    }
+
+    public function destroy(Category $category): RedirectResponse
+    {
+        if ($category->products()->exists()) {
+            return back()->withErrors('Kategori ini masih berisi produk. Pindahkan produknya dulu.');
+        }
+
+        $category->delete();
+
+        return back()->with('status', 'Kategori dihapus.');
+    }
+}
