@@ -8,10 +8,10 @@ class ProductImage extends Model
 {
     protected $fillable = ['path', 'alt_text', 'color', 'sort_order'];
 
-    /** Gambar baju tanpa latar, bukan foto. */
+    /** Foto baju tanpa latar dari seeder. Unggahan admin bernama acak, jadi tidak pernah cocok. */
     public function isCutout(): bool
     {
-        return str_ends_with($this->path, '.svg');
+        return str_ends_with($this->path, '-potong.webp');
     }
 
     public function url(): string

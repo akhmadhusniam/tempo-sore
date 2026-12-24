@@ -9,6 +9,8 @@ Stack: Laravel 12, Blade, Tailwind CSS 4, MySQL/MariaDB, Midtrans Snap (mode san
 
 ![Beranda Tempo Sore dengan lapangan padel dan jadwal sore](docs/images/beranda.png)
 
+![Katalog dengan foto produk di lapangan](docs/images/katalog.jpg)
+
 ![Halaman produk, keranjang, dan pesanan di ponsel](docs/images/ponsel.png)
 
 ![Ringkasan admin dengan grafik penjualan 30 hari, berisi pesanan contoh](docs/images/admin.png)
@@ -31,7 +33,7 @@ Pesanan pada gambar adalah data contoh.
 
 Toko disusun seperti jadwal sore: 16.30 Lari, 17.30 Lapangan, 18.30 Santai. Jam dan garis lapangan muncul lagi di menu, katalog, dan tahap pesanan. Warna serta huruf diatur di `resources/css/app.css`, sedangkan jam setiap kategori diatur lewat admin.
 
-Gambar produk awal adalah ilustrasi SVG dari `database/seeders/GarmentArt.php`. Foto yang diunggah lewat admin otomatis mengisi penuh bingkainya. Angka panduan ukuran ada di `config/shop.php`.
+Produk dan fotonya fiktif. Foto di `database/seeders/foto` adalah render komputer dari `tools/foto_produk.py`, bukan hasil kamera. Foto lain bisa diunggah lewat admin. Angka panduan ukuran ada di `config/shop.php`.
 
 ## Menjalankan di lokal
 

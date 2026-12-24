@@ -4,7 +4,8 @@
     <div data-picker class="wrap grid gap-8 pt-6 pb-20 lg:grid-cols-[1.25fr_1fr] lg:gap-14 lg:pt-10">
         <div class="grid gap-4 self-start max-lg:-mx-4 max-lg:sm:mx-0">
             @forelse ($product->images as $image)
-                <div data-photo="{{ $image->color }}"><x-product-image :$image class="aspect-square sm:rounded-2xl lg:aspect-[1/1.02]" /></div>
+                {{-- Di ponsel cukup satu foto per warna agar tombol beli langsung terlihat. --}}
+                <div data-photo="{{ $image->color }}" @class(['max-lg:hidden' => $image->isCutout() && $product->images->where('color', $image->color)->count() > 1])><x-product-image :$image class="aspect-square sm:rounded-2xl lg:aspect-[1/1.02]" /></div>
             @empty
                 <x-product-image :image="null" class="aspect-square sm:rounded-2xl" />
             @endforelse

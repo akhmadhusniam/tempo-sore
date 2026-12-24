@@ -10,7 +10,7 @@
                 <g transform="translate(70 235) rotate(-17) scale(1.05)"><x-court /></g>
                 @foreach ($sessions->take(3) as $i => $session)
                     @php([$x, $y, $width, $tilt] = [[70, 250, 350, -14], [380, 20, 350, 9], [690, 250, 340, -6]][$i])
-                    @if ($image = $session->products->first()->images->first())
+                    @if ($image = $session->products->first()->images->first->isCutout())
                         <a href="{{ route('products.show', $session->products->first()) }}" aria-label="{{ $session->products->first()->name }}">
                             <g transform="rotate({{ $tilt }} {{ $x + $width / 2 }} {{ $y + $width * 0.6 }})"><image href="{{ $image->url() }}" x="{{ $x }}" y="{{ $y }}" width="{{ $width }}" height="{{ $width * 1.2 }}" class="late-sun transition-transform hover:-translate-y-1.5"/></g>
                         </a>
