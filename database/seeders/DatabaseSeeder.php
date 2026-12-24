@@ -11,9 +11,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // shortcut: password demo yang diketahui umum, ganti sebelum deploy ke server publik
-        User::forceCreate(['name' => 'Admin Demo', 'email' => 'admin@example.com', 'password' => 'password', 'role' => 'admin']);
-        User::forceCreate(['name' => 'Pembeli Demo', 'email' => 'pembeli@example.com', 'password' => 'password', 'role' => 'customer']);
+        // Password-nya diketahui umum. Di server publik, buat admin lewat `php artisan admin:create`.
+        if (app()->environment('local', 'testing')) {
+            User::forceCreate(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'password', 'role' => 'admin']);
+            User::forceCreate(['name' => 'Pembeli', 'email' => 'pembeli@example.com', 'password' => 'password', 'role' => 'customer']);
+        }
 
         $catalog = [
             'Kaos' => [
@@ -49,7 +51,7 @@ class DatabaseSeeder extends Seeder
                             'sku' => sprintf('TB-%03d-%s-%s', $number, strtoupper($color), $size),
                             'size' => $size,
                             'color' => $color,
-                            // Sengaja ada yang habis (0) dan menipis (4) untuk mendemokan tampilan stok.
+                            // Sengaja ada yang habis (0) dan menipis (4) agar semua tampilan stok terwakili.
                             'stock' => ($sizeIndex + $colorIndex) * 4,
                         ]);
                     }

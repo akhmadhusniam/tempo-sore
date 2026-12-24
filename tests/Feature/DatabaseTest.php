@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -14,13 +15,33 @@ class DatabaseTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected $seed = true;
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+    }
 
-    public function test_seeder_creates_demo_catalog_and_accounts(): void
+    public function test_seeder_creates_catalog_and_local_accounts(): void
     {
         $this->assertSame(6, Product::count());
         $this->assertSame(48, ProductVariant::count());
         $this->assertDatabaseHas('users', ['email' => 'admin@example.com', 'role' => 'admin']);
+    }
+
+    public function test_seeder_skips_known_password_accounts_in_production(): void
+    {
+        User::query()->delete();
+        Product::query()->each(function (Product $product) {
+            $product->variants()->delete();
+            $product->delete();
+        });
+        Category::query()->delete();
+        $this->app['env'] = 'production';
+
+        $this->app->make(DatabaseSeeder::class)->run();
+
+        $this->assertSame(0, User::count());
+        $this->assertSame(6, Product::count());
     }
 
     public function test_role_cannot_be_mass_assigned(): void

@@ -1,8 +1,10 @@
 # Toko Baju
 
-Toko online D2C untuk portofolio: satu brand menjual baju langsung ke pembeli. Ini proyek demo, bukan toko sungguhan.
+Toko online D2C: satu brand menjual pakaian langsung ke pembeli, dari katalog dan pembayaran sampai pengelolaan pesanan.
 
-Stack: Laravel 12, Blade + Tailwind, MySQL, Midtrans Sandbox (menyusul).
+Status: dalam pengembangan. Yang sudah selesai ditandai di [user story](docs/user-stories.md).
+
+Stack: Laravel 12, Blade + Tailwind, MySQL, Midtrans (mode sandbox, menyusul).
 
 - [User story](docs/user-stories.md)
 - [ERD](docs/erd.md)
@@ -18,7 +20,11 @@ php artisan db:seed
 
 Simpan proyek di `htdocs/toko baju`, nyalakan Apache dan MySQL di XAMPP, lalu buka http://localhost/toko%20baju. Saat mengubah tampilan, jalankan juga `npm run dev`.
 
-Akun demo (password `password`): `admin@example.com` dan `pembeli@example.com`.
+Di lingkungan `local`, seeder juga membuat akun pengembangan `admin@example.com` dan `pembeli@example.com` (password `password`). Akun ini tidak dibuat di production. Untuk membuat admin di server:
+
+```bash
+php artisan admin:create
+```
 
 ## Tes
 

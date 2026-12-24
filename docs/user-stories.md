@@ -9,10 +9,10 @@ Peran: **pengunjung** (belum login), **pembeli** (sudah login), **admin**.
 ### US-01 Daftar dan login
 Sebagai pengunjung, saya ingin mendaftar dan login agar bisa berbelanja.
 
-- [ ] Email harus unik; password disimpan dalam bentuk hash.
-- [ ] Pesan login gagal tidak membocorkan apakah email terdaftar.
-- [ ] Percobaan login berulang dibatasi.
-- [ ] Akun baru selalu berperan `customer`; role tidak bisa dikirim lewat form.
+- [x] Email harus unik; password disimpan dalam bentuk hash.
+- [x] Pesan login gagal tidak membocorkan apakah email terdaftar.
+- [x] Percobaan login berulang dibatasi.
+- [x] Akun baru selalu berperan `customer`; role tidak bisa dikirim lewat form.
 
 ### US-02 Alamat
 Sebagai pembeli, saya ingin menyimpan alamat agar tidak mengetik ulang saat checkout.
