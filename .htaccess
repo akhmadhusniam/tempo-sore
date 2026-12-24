@@ -1,0 +1,6 @@
+# Proyek ada di htdocs: hanya aset publik yang dilayani langsung, sisanya masuk ke Laravel
+# sehingga .env dan kode tidak bisa diunduh. Aset baru di public/ harus didaftarkan di sini.
+Options -Indexes
+RewriteEngine On
+RewriteRule ^((build|storage)/.*|favicon\.ico|robots\.txt)$ public/$1 [L]
+RewriteRule !^index\.php$ index.php [L]

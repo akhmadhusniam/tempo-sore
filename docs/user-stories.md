@@ -1,0 +1,120 @@
+# User Story: MVP Toko Baju
+
+Stack: Laravel 12, Blade + Tailwind, MySQL, Midtrans Sandbox.
+
+Peran: **pengunjung** (belum login), **pembeli** (sudah login), **admin**.
+
+## Akun
+
+### US-01 Daftar dan login
+Sebagai pengunjung, saya ingin mendaftar dan login agar bisa berbelanja.
+
+- [ ] Email harus unik; password disimpan dalam bentuk hash.
+- [ ] Pesan login gagal tidak membocorkan apakah email terdaftar.
+- [ ] Percobaan login berulang dibatasi.
+- [ ] Akun baru selalu berperan `customer`; role tidak bisa dikirim lewat form.
+
+### US-02 Alamat
+Sebagai pembeli, saya ingin menyimpan alamat agar tidak mengetik ulang saat checkout.
+
+- [ ] Bisa tambah, ubah, hapus, dan memilih satu alamat utama.
+- [ ] Alamat milik pembeli lain tidak bisa dilihat atau diubah.
+- [ ] Mengubah atau menghapus alamat tidak mengubah pesanan lama.
+
+## Katalog
+
+### US-03 Melihat dan mencari produk
+Sebagai pengunjung, saya ingin mencari dan memfilter produk agar cepat menemukan baju.
+
+- [ ] Bisa mencari berdasarkan nama dan memfilter berdasarkan kategori, sekaligus.
+- [ ] Hasil memakai pagination; filter tetap berlaku saat pindah halaman.
+- [ ] Hanya produk aktif yang tampil.
+- [ ] Ada pesan jelas jika hasil kosong.
+
+### US-04 Detail produk
+Sebagai pengunjung, saya ingin melihat foto, harga, ukuran, warna, dan stok agar yakin memilih.
+
+- [ ] Stok tampil sesuai kombinasi ukuran dan warna yang dipilih.
+- [ ] Varian yang habis tidak bisa dimasukkan ke keranjang.
+- [ ] Produk nonaktif menghasilkan 404.
+
+## Belanja
+
+### US-05 Keranjang
+Sebagai pembeli, saya ingin mengelola keranjang agar bisa membeli beberapa barang sekaligus.
+
+- [ ] Pengunjung yang menambah barang diarahkan ke login.
+- [ ] Menambah varian yang sama menambah jumlahnya, bukan membuat baris baru.
+- [ ] Jumlah minimal 1 dan tidak melebihi stok.
+- [ ] Harga keranjang selalu harga terbaru dari database.
+
+### US-06 Checkout
+Sebagai pembeli, saya ingin membuat pesanan dari keranjang agar barang bisa dibayar dan dikirim.
+
+- [ ] Memilih alamat, lalu melihat subtotal, ongkir flat, dan total.
+- [ ] Semua harga dihitung di server; harga dari browser diabaikan.
+- [ ] Dalam satu transaksi database: kunci varian, cek stok, buat pesanan, kurangi stok, kosongkan keranjang.
+- [ ] Jika satu barang tidak cukup stok, seluruh checkout batal dan barangnya disebutkan.
+- [ ] Jika dua pembeli berebut stok terakhir, hanya satu yang berhasil.
+- [ ] Menekan tombol checkout dua kali hanya menghasilkan satu pesanan.
+
+### US-07 Pembayaran
+Sebagai pembeli, saya ingin membayar lewat Midtrans agar pesanan diproses.
+
+- [ ] Pesanan yang belum dibayar bisa dibuka dan dibayar lagi sebelum batas waktu 24 jam.
+- [ ] Jika Midtrans gagal dihubungi, pesanan tetap ada dan pembayaran bisa dicoba lagi.
+- [ ] Status dibayar hanya berasal dari webhook dengan signature dan nominal yang cocok, bukan dari halaman redirect.
+- [ ] Webhook yang sama terkirim dua kali tidak mengubah data dua kali.
+- [ ] Lewat batas waktu, pesanan menjadi `expired` dan stok kembali tepat satu kali.
+- [ ] Pembayaran yang masuk setelah pesanan batal/kedaluwarsa tidak menghidupkan pesanan; admin melihat tanda "perlu refund".
+
+### US-08 Riwayat pesanan
+Sebagai pembeli, saya ingin memantau pesanan agar tahu status dan nomor resinya.
+
+- [ ] Pesanan milik pembeli lain tidak bisa dibuka.
+- [ ] Pesanan `pending_payment` bisa dibatalkan; stok kembali tepat satu kali.
+- [ ] Pesanan `shipped` bisa dikonfirmasi sudah diterima.
+
+## Admin
+
+### US-09 Kelola produk
+Sebagai admin, saya ingin mengelola kategori, produk, varian, foto, dan stok agar katalog akurat.
+
+- [ ] Semua halaman admin menolak selain admin dengan 403.
+- [ ] SKU unik; kombinasi ukuran dan warna unik dalam satu produk.
+- [ ] Harga dan stok tidak boleh negatif.
+- [ ] Upload hanya JPG, PNG, atau WebP, maksimal 2 MB.
+- [ ] Produk dan varian dinonaktifkan, bukan dihapus. Kategori yang masih berisi produk tidak bisa dihapus.
+
+### US-10 Kelola pesanan
+Sebagai admin, saya ingin memproses pesanan agar barang sampai ke pembeli.
+
+- [ ] Bisa memfilter pesanan berdasarkan status.
+- [ ] Hanya pesanan `paid` yang bisa dikirim; kurir dan nomor resi wajib diisi.
+- [ ] Admin bisa menyelesaikan pesanan `shipped`.
+- [ ] Perubahan status di luar alur di bawah ditolak.
+
+### US-11 Ringkasan penjualan
+Sebagai admin, saya ingin melihat ringkasan agar tahu kondisi toko.
+
+- [ ] Menampilkan omzet bulan ini, jumlah pesanan yang perlu dikirim, dan varian dengan stok 5 atau kurang.
+- [ ] Omzet hanya menghitung pesanan `paid`, `shipped`, dan `completed`.
+
+## Alur status pesanan
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending_payment: checkout, stok dikurangi
+    pending_payment --> paid: webhook valid
+    pending_payment --> cancelled: dibatalkan pembeli, stok kembali
+    pending_payment --> expired: lewat 24 jam, stok kembali
+    paid --> shipped: admin mengisi resi
+    shipped --> completed: pembeli atau admin konfirmasi
+    completed --> [*]
+    cancelled --> [*]
+    expired --> [*]
+```
+
+## Di luar MVP
+
+Wishlist, ulasan, kupon, ongkir otomatis, chat, checkout tanpa akun, retur, dan refund otomatis.
