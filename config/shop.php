@@ -7,7 +7,7 @@ return [
     'low_stock' => 5,
     // Batas mengajukan penukaran, dihitung dari hari barang diterima.
     'exchange_days' => 7,
-    // Ukuran baju jadi dalam cm. Admin memilih salah satu panduan ini untuk setiap produk.
+    // Ukuran baju jadi dalam cm; angkanya bisa diganti di Admin > Pengaturan. Admin memilih salah satu panduan ini untuk setiap produk.
     'size_guides' => [
         'kaos' => ['label' => 'Kaos dan polo', 'columns' => ['Lebar dada', 'Panjang badan', 'Panjang lengan'], 'rows' => ['S' => [49, 67, 21], 'M' => [52, 69, 22], 'L' => [55, 71, 23], 'XL' => [58, 73, 24]]],
         'singlet' => ['label' => 'Singlet', 'columns' => ['Lebar dada', 'Panjang badan'], 'rows' => ['S' => [47, 66], 'M' => [50, 68], 'L' => [53, 70], 'XL' => [56, 72]]],

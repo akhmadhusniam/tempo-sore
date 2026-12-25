@@ -37,7 +37,7 @@ Admin melihat yang perlu dikerjakan hari ini, mencari pesanan, mencetak label ki
 
 ## Desain
 
-Jam dan garis lapangan adalah ciri yang berulang di menu, katalog, dan tahap pesanan. Warna serta huruf diatur di `resources/css/app.css`, jam, foto jadwal, ongkos kirim, batas waktu bayar, dan batas penukaran lewat admin, panduan ukuran di `config/shop.php`.
+Jam dan garis lapangan adalah ciri yang berulang di menu, katalog, dan tahap pesanan. Warna serta huruf diatur di `resources/css/app.css`, jam, foto jadwal, ongkos kirim, batas waktu bayar, batas penukaran, dan angka panduan ukuran lewat admin. Jenis panduan ukuran diatur di `config/shop.php`.
 
 Merek, produk, dan fotonya fiktif. Foto di `database/seeders/foto` dan `public/images` adalah render komputer dari [tools/foto_produk.py](tools/foto_produk.py), bukan hasil kamera. Program itu membentuk lipatan kain, jahitan, dan cahaya sore dengan numpy.
 

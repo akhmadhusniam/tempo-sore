@@ -144,6 +144,10 @@ erDiagram
         string key PK "nama di config/shop.php"
         int value "unsigned"
     }
+    size_guides {
+        string key PK "kunci di config/shop.php"
+        text measurements "JSON, ukuran ke angka per kolom"
+    }
 ```
 
 ## Constraint dan index tambahan

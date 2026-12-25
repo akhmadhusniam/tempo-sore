@@ -161,6 +161,7 @@ Sebagai admin, saya ingin mengubah ongkos kirim, batas waktu bayar, dan batas pe
 
 - [x] Perubahan berlaku untuk pesanan berikutnya; pesanan lama tidak berubah.
 - [x] Pembeli yang masih melihat ongkos kirim lama diminta memeriksa ulang totalnya.
+- [x] Angka panduan ukuran bisa diubah; isian yang bukan ukuran ditolak.
 
 ## Alur status pesanan
 

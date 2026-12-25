@@ -100,6 +100,7 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
     Route::get('/stok', Admin\StockController::class)->name('stock.index');
     Route::get('/pengaturan', [Admin\SettingController::class, 'edit'])->name('settings.edit');
     Route::put('/pengaturan', [Admin\SettingController::class, 'update'])->name('settings.update');
+    Route::put('/pengaturan/ukuran/{guide}', Admin\SizeGuideController::class)->name('size-guides.update');
     Route::get('/pesan', [Admin\MessageController::class, 'index'])->name('messages.index');
     Route::patch('/pesan/{message}', [Admin\MessageController::class, 'update'])->name('messages.update');
 });

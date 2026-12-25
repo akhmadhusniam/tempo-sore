@@ -74,7 +74,7 @@
                                 <table class="table">
                                     <thead><tr><th scope="col" class="!pl-0">Ukuran</th>@foreach ($guide['columns'] as $column)<th scope="col">{{ $column }}</th>@endforeach</tr></thead>
                                     <tbody class="tabular-nums">
-                                        @foreach ($guide['rows'] as $size => $values)
+                                        @foreach (\App\Models\SizeGuide::rows($product->size_guide) as $size => $values)
                                             <tr><th scope="row" class="!pl-0 !text-ink">{{ $size }}</th>@foreach ($values as $value)<td>{{ $value }}</td>@endforeach</tr>
                                         @endforeach
                                     </tbody>
