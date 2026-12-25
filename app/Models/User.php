@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Notifications\Notification;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -46,6 +47,12 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /** Mengabari semua admin. Email yang gagal dicatat di log dan tidak mengganggu pembeli. */
+    public static function notifyAdmins(Notification $notification): void
+    {
+        self::where('role', 'admin')->get()->each(fn (User $admin) => rescue(fn () => $admin->notify($notification)));
     }
 
     public function addresses(): HasMany

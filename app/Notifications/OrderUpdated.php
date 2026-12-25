@@ -26,6 +26,6 @@ class OrderUpdated extends Notification
         };
 
         return (new MailMessage)->subject("$title ({$order->order_number})")
-            ->view('mail.order', ['order' => $order, 'title' => $title, 'text' => $text, 'button' => $button]);
+            ->view('mail.order', ['order' => $order, 'title' => $title, 'text' => $text, 'button' => $button, 'url' => route('orders.show', $order)]);
     }
 }

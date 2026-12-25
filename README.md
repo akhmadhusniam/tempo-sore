@@ -25,7 +25,7 @@ Menjual baju secara online terlihat sederhana sampai dua orang membeli ukuran te
 
 ![Katalog dengan foto produk di lapangan](docs/images/katalog.jpg)
 
-Pembeli mencari menurut jadwal, ukuran yang masih ada, atau harga. Setiap produk punya foto dekat, panduan ukuran, bahan, dan cara merawat. Email dikirim saat pesanan dibuat, dibayar, dan dikirim.
+Pembeli mencari menurut jadwal, ukuran yang masih ada, atau harga. Setiap produk punya foto dekat, panduan ukuran, bahan, dan cara merawat. Email dikirim saat pesanan dibuat, dibayar, dan dikirim. Admin dikabari saat ada pesanan yang sudah dibayar atau pesan baru.
 
 ![Halaman produk, keranjang, dan pesanan di ponsel](docs/images/ponsel.png)
 
@@ -66,5 +66,5 @@ Jalankan tes dengan `php artisan test`.
 | Layanan | Pengaturan |
 |---|---|
 | Penjadwal | Menutup pesanan yang lewat batas bayar. Lokal: `php artisan schedule:work`. Server: `php artisan schedule:run` setiap menit lewat cron. |
-| Email | Bawaan `MAIL_MAILER=log` menulis email ke `storage/logs/laravel.log`. Di server, isi `MAIL_*` dengan data SMTP dan ganti `MAIL_FROM_ADDRESS`. |
+| Email | Bawaan `MAIL_MAILER=log` menulis email ke `storage/logs/laravel.log`. Di server, isi `MAIL_*` dengan data SMTP dan ganti `MAIL_FROM_ADDRESS`. Kabar untuk admin dikirim ke email semua akun admin. |
 | Midtrans | Isi `MIDTRANS_SERVER_KEY`, lalu arahkan Payment Notification URL di dashboard Midtrans ke `https://alamat-toko/webhook/midtrans`. Bawaannya sandbox; untuk production ganti juga `MIDTRANS_SNAP_URL`. |

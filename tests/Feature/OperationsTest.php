@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Message;
 use App\Models\StockMovement;
+use App\Notifications\MessageReceived;
+use App\Notifications\OrderPaid;
 use App\Notifications\OrderUpdated;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -30,6 +32,41 @@ class OperationsTest extends ShopTestCase
         $html = (string) (new OrderUpdated($order->fresh()))->toMail()->render();
         $this->assertStringContainsString('JNE123', $html);
         $this->assertStringContainsString('Rp115.000', $html);
+    }
+
+    public function test_admins_hear_about_paid_orders_and_messages_once(): void
+    {
+        config(['services.midtrans.server_key' => 'kunci-tes']);
+        $admins = [$this->admin(), $this->admin()];
+        Notification::fake();
+        $order = $this->order($buyer = $this->buyer(), $this->variant());
+        Notification::assertNotSentTo($admins, OrderPaid::class);
+
+        $data = ['order_id' => $order->order_number, 'status_code' => '200', 'gross_amount' => $order->total.'.00', 'transaction_status' => 'settlement'];
+        $data['signature_key'] = hash('sha512', $data['order_id'].'200'.$data['gross_amount'].'kunci-tes');
+        $this->post(route('webhook.midtrans'), $data)->assertOk();
+        $this->post(route('webhook.midtrans'), $data)->assertOk();
+        $this->post(route('contact'), ['name' => 'Budi', 'email' => 'budi@example.com', 'body' => "Halo\n<b>[klik](http://jahat.test)</b>"]);
+
+        foreach ($admins as $admin) {
+            Notification::assertSentToTimes($admin, OrderPaid::class, 1);
+            Notification::assertSentToTimes($admin, MessageReceived::class, 1);
+        }
+        Notification::assertNotSentTo($buyer, OrderPaid::class);
+
+        $this->assertStringContainsString(route('admin.orders.show', $order), (string) (new OrderPaid($order->fresh()))->toMail()->render());
+        $mail = (new MessageReceived(Message::sole()))->toMail();
+        $this->assertSame([['budi@example.com', 'Budi']], $mail->replyTo);
+        $this->assertStringContainsString('&lt;b&gt;[klik](http://jahat.test)&lt;/b&gt;', (string) $mail->render());
+    }
+
+    public function test_failed_admin_email_keeps_the_message(): void
+    {
+        $this->admin();
+        Notification::shouldReceive('send')->once()->andThrow(new RuntimeException('SMTP mati'));
+
+        $this->post(route('contact'), ['name' => 'Budi', 'email' => 'budi@example.com', 'body' => 'Halo'])->assertSessionHas('status');
+        $this->assertSame(1, Message::count());
     }
 
     public function test_failed_email_does_not_undo_the_order(): void

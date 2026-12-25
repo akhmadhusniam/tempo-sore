@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\User;
+use App\Notifications\OrderPaid;
 use App\Services\Midtrans;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -72,7 +74,10 @@ class MidtransWebhookController extends Controller
             return null;
         }, 3);
 
-        $paid?->notifyBuyer();
+        if ($paid) {
+            $paid->notifyBuyer();
+            User::notifyAdmins(new OrderPaid($paid));
+        }
 
         return response()->noContent(200);
     }

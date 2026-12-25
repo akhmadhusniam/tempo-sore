@@ -36,6 +36,7 @@ sequenceDiagram
     A->>A: Periksa signature dan nominal
     A->>D: menunggu pembayaran menjadi dibayar, sekali saja
     A-->>P: Email "pembayaran diterima"
+    A-->>A: Email ke admin "perlu dikirim"
 ```
 
 ## Keputusan
@@ -56,7 +57,7 @@ Mengubah produk atau alamat setelahnya tidak mengubah pesanan lama.
 `Product::finalPrice()` membandingkan tanggal diskon dengan hari ini, jadi diskon mulai dan berakhir tanpa tugas terjadwal. Jika diskon berakhir saat pembeli berada di checkout, totalnya tidak cocok lagi dan pembeli diminta memeriksa ulang.
 
 ### Email yang gagal tidak menggagalkan pesanan
-Email dikirim setelah transaksi selesai. Kesalahannya dicatat di log. Saat ini email dikirim langsung tanpa antrean; jika volume naik, `OrderUpdated` bisa dipindah ke antrean.
+Email dikirim setelah transaksi selesai. Kesalahannya dicatat di log. Saat ini email dikirim langsung tanpa antrean; jika volume naik, notifikasi di `app/Notifications` bisa dipindah ke antrean.
 
 ### Tanpa framework JavaScript
 Halaman toko sebagian besar berupa teks, foto, dan formulir. Merender di server membuat halaman bisa dibaca mesin pencari dan tidak menambah API yang harus dirawat.

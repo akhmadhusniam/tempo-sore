@@ -146,6 +146,7 @@ Sebagai admin, saya ingin melihat riwayat pelanggan dan pesannya agar jawaban sa
 
 - [x] Total belanja hanya menghitung pesanan yang sudah dibayar.
 - [x] Pesan bisa ditandai selesai dan dibuka lagi.
+- [x] Semua admin mendapat email untuk pesanan yang sudah dibayar dan pesan baru, masing-masing sekali.
 
 ### US-18 Riwayat stok
 Sebagai admin, saya ingin tahu kenapa stok berubah agar selisih bisa ditelusuri.
