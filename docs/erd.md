@@ -159,4 +159,4 @@ erDiagram
 - **Pesanan menyimpan salinan** alamat, nama produk, dan harga, agar riwayat tidak berubah saat data asal diedit.
 - **Stok dikurangi saat checkout** dan dikembalikan saat batal/kedaluwarsa. Pengembalian hanya dilakukan bersama perubahan status dari `pending_payment`, dengan baris pesanan dikunci, sehingga terjadi tepat satu kali.
 - **`orders.order_number` dipakai sebagai `order_id` Midtrans.** Satu pesanan punya satu baris pembayaran, dibuat setelah Midtrans memberi alamat halaman bayar.
-- **"Perlu refund" tidak butuh kolom sendiri**: pesanan `cancelled`/`expired` dengan pembayaran berstatus `settlement` atau `capture`.
+- **"Perlu refund" tidak butuh kolom sendiri**: pesanan `cancelled`/`expired` dengan pembayaran berstatus `settlement` atau `capture`. Setelah dana kembali, status pembayaran menjadi `refund`.

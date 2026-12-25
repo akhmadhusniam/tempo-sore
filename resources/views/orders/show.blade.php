@@ -30,7 +30,9 @@
                 @elseif ($order->status === 'completed')
                     <p class="mt-4">Diterima lewat {{ $order->courier }}, nomor resi {{ $order->tracking_number }}.</p>
                 @elseif ($order->needsRefund())
-                    <p class="mt-4">Pembayaran masuk setelah pesanan ditutup. Kami akan mengembalikan dana Anda.</p>
+                    <p class="mt-4">Pesanan ini ditutup, sedangkan pembayaran Anda sudah masuk. Kami akan mengembalikan dana Anda.</p>
+                @elseif ($order->payment?->status === 'refund')
+                    <p class="mt-4">Pesanan ini ditutup dan dana Anda sudah dikembalikan.</p>
                 @else
                     <p class="mt-4">Pesanan ini sudah ditutup dan tidak ditagih.</p>
                 @endif

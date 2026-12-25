@@ -85,7 +85,7 @@ Sebagai pembeli, saya ingin membayar lewat Midtrans agar pesanan diproses.
 - [x] Status dibayar hanya berasal dari webhook dengan signature dan nominal yang cocok, bukan dari halaman redirect.
 - [x] Webhook yang sama terkirim dua kali tidak mengubah data dua kali.
 - [x] Lewat batas waktu, pesanan menjadi `expired` dan stok kembali tepat satu kali.
-- [x] Pembayaran yang masuk setelah pesanan batal/kedaluwarsa tidak menghidupkan pesanan; admin melihat tanda "perlu refund".
+- [x] Pembayaran yang masuk setelah pesanan batal/kedaluwarsa tidak menghidupkan pesanan; admin melihat tanda "perlu refund" dan dikabari lewat email.
 
 ### US-08 Riwayat pesanan
 Sebagai pembeli, saya ingin memantau pesanan agar tahu status dan nomor resinya.
@@ -124,6 +124,8 @@ Sebagai admin, saya ingin memproses pesanan agar barang sampai ke pembeli.
 - [x] Bisa memfilter pesanan berdasarkan status.
 - [x] Hanya pesanan `paid` yang bisa dikirim; kurir dan nomor resi wajib diisi.
 - [x] Admin bisa menyelesaikan pesanan `shipped`.
+- [x] Admin bisa membatalkan pesanan `paid`; stok kembali, pembeli dikabari, dan pesanan ditandai perlu refund.
+- [x] Tanda refund hilang setelah Midtrans atau admin menyatakan dana kembali.
 - [x] Perubahan status di luar alur di bawah ditolak.
 
 ### US-11 Ringkasan penjualan
@@ -162,6 +164,7 @@ stateDiagram-v2
     pending_payment --> cancelled: dibatalkan pembeli, stok kembali
     pending_payment --> expired: lewat 24 jam, stok kembali
     paid --> shipped: admin mengisi resi
+    paid --> cancelled: dibatalkan admin, stok kembali, dana dikembalikan
     shipped --> completed: pembeli atau admin konfirmasi
     completed --> [*]
     cancelled --> [*]

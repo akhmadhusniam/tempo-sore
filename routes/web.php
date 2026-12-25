@@ -92,6 +92,8 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
     Route::get('/pesanan/{order}/label', [Admin\OrderController::class, 'label'])->name('orders.label');
     Route::post('/pesanan/{order}/kirim', [Admin\OrderController::class, 'ship'])->name('orders.ship');
     Route::post('/pesanan/{order}/selesai', [Admin\OrderController::class, 'complete'])->name('orders.complete');
+    Route::post('/pesanan/{order}/batal', [Admin\OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('/pesanan/{order}/dana-kembali', [Admin\OrderController::class, 'refunded'])->name('orders.refunded');
 
     Route::get('/pelanggan', [Admin\CustomerController::class, 'index'])->name('customers.index');
     Route::get('/pelanggan/{customer}', [Admin\CustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');

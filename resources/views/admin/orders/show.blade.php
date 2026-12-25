@@ -9,7 +9,13 @@
     </x-slot:actions>
     <x-errors />
     @if ($order->needsRefund())
-        <p role="alert" class="mb-6 rounded-lg bg-[#fdecea] px-4 py-3 text-bad">Perlu refund: pembayaran masuk setelah pesanan ditutup. Kembalikan dananya lewat dashboard Midtrans.</p>
+        <div role="alert" class="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-lg bg-[#fdecea] px-4 py-3">
+            <p class="max-w-prose text-bad">Perlu refund: pesanan ditutup, sedangkan uang pembeli sudah masuk. Kembalikan @rupiah($order->total) lewat dashboard Midtrans, atau transfer manual jika metodenya tidak mendukung refund.</p>
+            <form method="POST" action="{{ route('admin.orders.refunded', $order) }}" onsubmit="return confirm('Dana sudah benar-benar dikembalikan ke pembeli?')">
+                @csrf
+                <button class="btn btn-line">Tandai dana sudah kembali</button>
+            </form>
+        </div>
     @endif
     <div class="panel mb-6"><x-timeline :$order /></div>
     <div class="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
@@ -22,6 +28,12 @@
                     <x-field name="courier" label="Kurir" maxlength="100" placeholder="JNE REG" />
                     <x-field name="tracking_number" label="Nomor resi" maxlength="100" />
                     <button class="btn w-full">Tandai dikirim</button>
+                </form>
+                <form method="POST" action="{{ route('admin.orders.cancel', $order) }}" class="panel" onsubmit="return confirm('Batalkan pesanan ini? Dana pembeli harus Anda kembalikan.')">
+                    @csrf
+                    <h2 class="mb-3 text-2xl">Tidak bisa dikirim?</h2>
+                    <p class="mb-4 text-soft">Stok kembali ke toko dan pembeli dikabari. Jika barangnya rusak, kurangi lagi stoknya di halaman produk.</p>
+                    <button class="btn btn-line w-full">Batalkan pesanan</button>
                 </form>
             @elseif ($order->tracking_number)
                 <div class="panel">

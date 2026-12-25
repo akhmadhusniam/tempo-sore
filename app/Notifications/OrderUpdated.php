@@ -6,7 +6,7 @@ use App\Models\Order;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-/** Kabar pesanan untuk pembeli: menunggu pembayaran, dibayar, atau dikirim. */
+/** Kabar pesanan untuk pembeli: menunggu pembayaran, dibayar, dikirim, atau ditutup dengan dana dikembalikan. */
 class OrderUpdated extends Notification
 {
     public function __construct(public Order $order) {}
@@ -22,6 +22,7 @@ class OrderUpdated extends Notification
         [$title, $text, $button] = match ($order->status) {
             'pending_payment' => ['Pesanan Anda sudah kami simpan', 'Selesaikan pembayaran sebelum '.$order->expires_at->translatedFormat('l, j F Y').' pukul '.$order->expires_at->format('H.i').'. Setelah lewat waktu itu, pesanan ditutup dan stoknya dilepas.', 'Bayar pesanan'],
             'paid' => ['Pembayaran sudah kami terima', 'Pesanan Anda sedang disiapkan. Kami kabari lagi saat paketnya dikirim.', 'Lihat pesanan'],
+            'cancelled', 'expired' => ['Dana Anda akan kami kembalikan', 'Pesanan ini ditutup dan tidak dikirim, sedangkan pembayaran Anda sudah masuk. Kami mengembalikan dananya penuh.', 'Lihat pesanan'],
             default => ['Paket Anda sedang dalam perjalanan', "Dikirim lewat {$order->courier} dengan nomor resi {$order->tracking_number}.", 'Lihat pesanan'],
         };
 

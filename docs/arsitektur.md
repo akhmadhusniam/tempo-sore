@@ -75,5 +75,5 @@ Halaman toko sebagian besar berupa teks, foto, dan formulir. Merender di server 
 ## Batas yang diketahui
 
 - Ongkos kirim satu tarif untuk semua alamat.
-- Refund dilakukan admin lewat dashboard Midtrans; aplikasi hanya menandainya.
+- Refund dilakukan admin lewat dashboard Midtrans atau transfer manual, lalu ditandai di halaman pesanan.
 - Pembayaran sudah diuji dengan tes otomatis, tetapi belum dengan akun Midtrans sungguhan.

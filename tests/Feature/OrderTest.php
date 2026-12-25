@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
+use App\Notifications\OrderPaid;
+use App\Notifications\OrderUpdated;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Tests\ShopTestCase;
 
 class OrderTest extends ShopTestCase
@@ -85,6 +88,58 @@ class OrderTest extends ShopTestCase
         $this->assertTrue($order->fresh()->needsRefund());
         $this->actingAs($user)->get(route('orders.show', $order))->assertSee('mengembalikan dana');
         $this->actingAs($this->admin())->get(route('admin.orders.index', ['status' => 'refund']))->assertSee($order->order_number);
+    }
+
+    public function test_late_payment_is_announced_once_as_a_refund(): void
+    {
+        $admin = $this->admin();
+        $order = $this->order($user = $this->buyer(), $this->variant());
+        $this->post(route('orders.cancel', $order));
+        Notification::fake();
+
+        $this->webhook($order, 'capture', ['fraud_status' => 'accept'])->assertOk();
+        $this->webhook($order, 'settlement')->assertOk();
+
+        Notification::assertSentToTimes($admin, OrderPaid::class, 1);
+        Notification::assertSentToTimes($user, OrderUpdated::class, 1);
+        $this->assertStringContainsString('Dana pembeli perlu dikembalikan', (new OrderPaid($order->fresh()))->toMail()->subject);
+        $this->assertStringContainsString('Dana Anda akan kami kembalikan', (new OrderUpdated($order->fresh()))->toMail()->subject);
+    }
+
+    public function test_admin_cancels_paid_order_and_closes_the_refund(): void
+    {
+        $order = $this->order($user = $this->buyer(), $variant = $this->variant(stock: 5), 2);
+        $this->actingAs($this->admin());
+        $this->post(route('admin.orders.cancel', $order))->assertSessionHasErrors();
+        $this->webhook($order, 'settlement');
+        $this->post(route('admin.orders.refunded', $order))->assertSessionHasErrors();
+        $this->get(route('admin.orders.show', $order))->assertSee('Batalkan pesanan');
+
+        Notification::fake();
+        $this->post(route('admin.orders.cancel', $order))->assertSessionHasNoErrors();
+        $this->post(route('admin.orders.cancel', $order))->assertSessionHasErrors();
+        $this->post(route('admin.orders.ship', $order), ['courier' => 'JNE', 'tracking_number' => 'JNE123'])->assertSessionHasErrors();
+        Notification::assertSentToTimes($user, OrderUpdated::class, 1);
+        $this->assertSame(5, $variant->fresh()->stock);
+        $this->assertTrue($order->fresh()->needsRefund());
+        $this->get(route('admin.orders.show', $order))->assertSee('Tandai dana sudah kembali');
+
+        $this->post(route('admin.orders.refunded', $order))->assertSessionHasNoErrors();
+        $this->post(route('admin.orders.refunded', $order))->assertSessionHasErrors();
+        $this->webhook($order, 'settlement')->assertOk();
+        $this->assertFalse($order->fresh()->needsRefund());
+        $this->actingAs($user)->get(route('orders.show', $order))->assertSee('dana Anda sudah dikembalikan');
+    }
+
+    public function test_shipped_order_cannot_be_cancelled(): void
+    {
+        $order = $this->order($this->buyer(), $variant = $this->variant(stock: 5));
+        $this->webhook($order, 'settlement');
+        $this->actingAs($this->admin())->post(route('admin.orders.ship', $order), ['courier' => 'JNE', 'tracking_number' => 'JNE123']);
+
+        $this->post(route('admin.orders.cancel', $order))->assertSessionHasErrors();
+        $this->assertSame('shipped', $order->fresh()->status);
+        $this->assertSame(4, $variant->fresh()->stock);
     }
 
     public function test_overdue_orders_expire_once_and_cannot_be_paid(): void

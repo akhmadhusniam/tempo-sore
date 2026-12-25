@@ -81,11 +81,11 @@ class Order extends Model
         return $changed;
     }
 
-    /** Menutup pesanan yang belum dibayar dan mengembalikan stoknya, tepat satu kali. */
-    public function release(string $status): bool
+    /** Menutup pesanan yang masih berstatus $from dan mengembalikan stoknya, tepat satu kali. */
+    public function release(string $status, string $from = 'pending_payment'): bool
     {
-        return DB::transaction(function () use ($status) {
-            if (! $this->transition('pending_payment', $status)) {
+        return DB::transaction(function () use ($status, $from) {
+            if (! $this->transition($from, $status)) {
                 return false;
             }
 

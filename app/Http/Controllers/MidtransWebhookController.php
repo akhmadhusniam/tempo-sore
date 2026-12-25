@@ -31,7 +31,8 @@ class MidtransWebhookController extends Controller
         $data = $validator->validated();
         abort_unless($midtrans->validSignature($data), 403);
 
-        $paid = DB::transaction(function () use ($data) {
+        // Pesanan yang baru menerima uang, termasuk yang sudah telanjur ditutup.
+        $funded = DB::transaction(function () use ($data) {
             $order = Order::where('order_number', $data['order_id'])->lockForUpdate()->firstOrFail();
 
             if ((float) $data['gross_amount'] !== (float) $order->total) {
@@ -48,9 +49,15 @@ class MidtransWebhookController extends Controller
 
             $payment = $order->payment()->lockForUpdate()->first();
             $received = in_array($payment?->status, Payment::RECEIVED);
+            $early = ['pending', 'challenge', 'deny', 'expire', 'failure'];
 
             // Webhook bisa datang tidak berurutan: status awal tidak boleh menimpa pembayaran yang sudah diterima.
-            if ($received && in_array($status, ['pending', 'challenge', 'deny', 'expire', 'failure'])) {
+            if ($received && in_array($status, $early)) {
+                return null;
+            }
+
+            // Dana yang sudah dikembalikan tidak boleh tampak diterima lagi.
+            if ($payment?->status === 'refund' && in_array($status, [...$early, ...Payment::RECEIVED])) {
                 return null;
             }
 
@@ -62,7 +69,9 @@ class MidtransWebhookController extends Controller
             ]);
 
             if (in_array($status, Payment::RECEIVED)) {
-                return $order->transition('pending_payment', 'paid', ['paid_at' => now()]) ? $order : null;
+                $paid = $order->transition('pending_payment', 'paid', ['paid_at' => now()]);
+
+                return $paid || (! $received && $order->needsRefund()) ? $order : null;
             }
 
             match ($status) {
@@ -74,9 +83,9 @@ class MidtransWebhookController extends Controller
             return null;
         }, 3);
 
-        if ($paid) {
-            $paid->notifyBuyer();
-            User::notifyAdmins(new OrderPaid($paid));
+        if ($funded) {
+            $funded->notifyBuyer();
+            User::notifyAdmins(new OrderPaid($funded));
         }
 
         return response()->noContent(200);

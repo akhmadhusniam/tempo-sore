@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Payment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,6 +73,25 @@ class OrderController extends Controller
         return $order->transition('shipped', 'completed', ['completed_at' => now()])
             ? back()->with('status', 'Pesanan selesai.')
             : back()->withErrors('Hanya pesanan yang sudah dikirim yang bisa diselesaikan.');
+    }
+
+    /** Membatalkan pesanan yang sudah dibayar tetapi belum dikirim. */
+    public function cancel(Order $order): RedirectResponse
+    {
+        if (! $order->release('cancelled', 'paid')) {
+            return back()->withErrors('Hanya pesanan yang sudah dibayar dan belum dikirim yang bisa dibatalkan.');
+        }
+
+        $order->notifyBuyer();
+
+        return back()->with('status', 'Pesanan dibatalkan, stok dikembalikan, dan pembeli dikabari lewat email.');
+    }
+
+    public function refunded(Order $order): RedirectResponse
+    {
+        return $order->needsRefund() && $order->payment()->whereIn('status', Payment::RECEIVED)->update(['status' => 'refund'])
+            ? back()->with('status', 'Dana ditandai sudah dikembalikan.')
+            : back()->withErrors('Pesanan ini tidak menunggu pengembalian dana.');
     }
 
     private function filters(Request $request): array
