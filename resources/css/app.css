@@ -49,6 +49,10 @@
         outline-color: var(--color-ball);
     }
 
+    .on-court .bg-white :focus-visible {
+        outline-color: var(--color-court);
+    }
+
     button,
     summary {
         cursor: pointer;

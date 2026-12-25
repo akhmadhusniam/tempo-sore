@@ -3,6 +3,7 @@
 Butuh numpy, scipy, dan Pillow. Jalankan: python tools/foto_produk.py [folder-hasil] [nama ...]
 Hasil per warna: <nama>.webp (di lapangan), <nama>-potong.webp (latar transparan), dan
 <nama>-dekat.webp (foto dekat). Hasil per jadwal: jadwal-<nama>.webp (padanan beberapa baju).
+Foto pembuka beranda: python tools/foto_produk.py public/images hero hero-ponsel
 Contoh nama: polo-baseline-hijau, polo-baseline-hijau-dekat, jadwal-lari.
 """
 import re
@@ -438,7 +439,7 @@ def tone(rgb, rng, grain=.010):
     return np.clip(out + film, 0, 1)
 
 
-def court(rng, h, w):
+def court(rng, h, w, lines=None):
     """Permukaan akrilik lapangan dengan pasir halus dan garis putih yang mulai aus."""
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
     sh = (h, w)
@@ -447,6 +448,8 @@ def court(rng, h, w):
     col *= (1 + noise(rng, 420, shape=sh) * .05 + noise(rng, 60, shape=sh) * .03 + sand * .045)[..., None]
     a = np.radians(rng.uniform(-24, -10))
     cx, cy = w * rng.uniform(.2, .34), h * rng.uniform(.7, .82)
+    if lines:
+        a, cx, cy = np.radians(lines[0]), lines[1], lines[2]
     u = (x - cx) * np.cos(a) + (y - cy) * np.sin(a)
     v = -(x - cx) * np.sin(a) + (y - cy) * np.cos(a)
     half = 36
@@ -543,15 +546,21 @@ LOOKS = {
     'santai': [('crewneck-jeda', 'senja', 1090, 410, .60, -7), ('kaos-boxy-selepas-main', 'gading', 1520, 415, .60, 6), ('kopi', 1815, 270), ('bola', 1850, 610)],
 }
 
+# Foto pembuka beranda: (lebar, tinggi kelipatan 4, (sudut garis, x, y), isi). Ruang judul: kiri di layar lebar, atas di ponsel.
+HEROES = {
+    'hero': (2400, 1352, (-14, 960, 1255), [('singlet-putaran', 'senja', 1330, 850, .74, 10), ('polo-baseline', 'gading', 1790, 690, .86, -6), ('celana-pendek-laju-5-inci', 'hitam', 2240, 900, .78, 9), ('bola', 985, 965), ('bola', 925, 1030)]),
+    'hero-ponsel': (1200, 1600, (-14, 260, 1290), [('singlet-putaran', 'senja', 380, 1270, .60, 10), ('polo-baseline', 'gading', 760, 1190, .64, -6), ('bola', 232, 925)]),
+}
+
 
 def look(job):
     session, folder = job
-    h, w = 800, 2000
+    w, h, lines, items = HEROES.get(session) or (2000, 800, None, LOOKS[session])
     rng = np.random.default_rng(zlib.crc32(session.encode()))
-    ground, bumps = court(rng, h, w)
+    ground, bumps = court(rng, h, w, lines)
     col, a, height, gloss, grain = np.zeros((h, w, 3), np.float32), *(np.zeros((h, w), np.float32) for _ in range(4))
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
-    for item in LOOKS[session]:
+    for item in items:
         if item[0] == 'bola':
             r = 25
             d = np.hypot(x - item[1], y - item[2])
@@ -591,11 +600,13 @@ def look(job):
     lit = light(col, height, gloss, grain, rng)
     scene = place(ground, bumps, a, height, lit, rng, .8)
     scene = scene * (1 - leaves(rng, h, w)[..., None] * (1 - np.array([.36, .42, .54])))
-    # Sisi kiri lebih teduh karena judul jadwal diletakkan di sana.
-    shade = 1.04 - .5 * np.clip(1 - x / 900, 0, 1) - .12 * (y / h)
+    # Sisi tempat judul diletakkan lebih teduh: kiri, atau atas pada foto tegak.
+    title = y / (h * .55) if h > w else x / (w * .45)
+    shade = 1.04 - .5 * np.clip(1 - title, 0, 1) - .12 * (y / h)
     img = tone(scene * shade[..., None], rng)
-    Image.fromarray((img * 255).astype(np.uint8)).save(folder / f'jadwal-{session}.webp', quality=80, method=6)
-    return f'jadwal-{session}'
+    slug = session if session in HEROES else f'jadwal-{session}'
+    Image.fromarray((img * 255).astype(np.uint8)).save(folder / f'{slug}.webp', quality=80, method=6)
+    return slug
 
 
 def render(job):
@@ -629,6 +640,7 @@ if __name__ == '__main__':
     out.mkdir(parents=True, exist_ok=True)
     only = sys.argv[2:]
     jobs = [(look, (session, out)) for session in LOOKS if not only or f'jadwal-{session}' in only]
+    jobs += [(look, (hero, out)) for hero in HEROES if hero in only]
     for n, (_, colors) in PRODUCTS.items():
         for c in colors:
             jobs += [(make, (n, c, out)) for make, suffix in ((render, ''), (closeup, '-dekat')) if not only or f'{n}-{c}{suffix}' in only]

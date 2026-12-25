@@ -1,23 +1,14 @@
-<x-layout title="Pakaian lari, padel, dan tenis" :heading="false">
-    <section class="on-court relative overflow-hidden bg-court-deep text-white">
-        <div class="wrap grid items-center lg:min-h-[620px] lg:grid-cols-[1fr_1.35fr]">
-            <div class="relative z-10 pt-14 pb-8 lg:py-20">
-                <h1 class="text-6xl leading-[0.95] sm:text-7xl xl:text-[5rem]">Gerak dulu,<br>ngopi kemudian</h1>
-                <p class="mt-6 max-w-md text-lg text-white/85">Baju untuk lari, padel, dan tenis sepulang kerja. Masih enak dilihat waktu duduk di kedai setelahnya.</p>
-                <a href="{{ route('products.index') }}" class="btn btn-ball mt-8">Lihat semua produk</a>
-            </div>
-            <svg viewBox="0 0 1000 720" class="w-full overflow-visible" role="group" aria-label="Lapangan padel dilihat dari atas dengan pakaian Tempo Sore">
-                <g transform="translate(70 235) rotate(-17) scale(1.05)"><x-court /></g>
-                @foreach ($sessions->take(3) as $i => $session)
-                    @php([$x, $y, $width, $tilt] = [[70, 250, 350, -14], [380, 20, 350, 9], [690, 250, 340, -6]][$i])
-                    @if ($image = $session->products->first()->images->first->isCutout())
-                        <a href="{{ route('products.show', $session->products->first()) }}" aria-label="{{ $session->products->first()->name }}">
-                            <g transform="rotate({{ $tilt }} {{ $x + $width / 2 }} {{ $y + $width * 0.6 }})"><image href="{{ $image->url() }}" x="{{ $x }}" y="{{ $y }}" width="{{ $width }}" height="{{ $width * 1.2 }}" class="late-sun transition-transform hover:-translate-y-1.5"/></g>
-                        </a>
-                    @endif
-                @endforeach
-                <x-ball x="500" y="560" r="20" />
-            </svg>
+<x-layout title="Pakaian lari, padel, dan tenis" :heading="false" overlay>
+    <section class="on-court relative flex min-h-[max(88svh,133vw,700px)] overflow-hidden bg-court-deep text-white lg:min-h-[max(min(88svh,56vw),600px)] lg:items-center">
+        <picture>
+            <source media="(min-width: 64rem)" srcset="{{ asset('images/hero.webp') }}" width="2400" height="1352">
+            <img src="{{ asset('images/hero-ponsel.webp') }}" alt="Singlet senja dan polo gading Tempo Sore di lapangan biru saat matahari sore" width="1200" height="1600" fetchpriority="high" class="absolute inset-0 size-full object-cover lg:object-right">
+        </picture>
+        <div class="absolute inset-x-0 top-0 h-36 bg-linear-to-b from-court-deep/70 to-transparent"></div>
+        <div class="wrap relative pt-24 lg:py-24">
+            <h1 class="text-5xl leading-[0.95] sm:text-7xl xl:text-[5.5rem]">Gerak dulu,<br>ngopi kemudian</h1>
+            <p class="mt-5 max-w-md text-lg lg:mt-6 lg:max-w-sm xl:max-w-md">Baju untuk lari, padel, dan tenis sepulang kerja. Masih enak dilihat waktu duduk di kedai setelahnya.</p>
+            <a href="{{ route('products.index') }}" class="btn btn-ball mt-6 lg:mt-8">Lihat semua produk</a>
         </div>
     </section>
 

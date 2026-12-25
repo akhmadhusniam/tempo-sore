@@ -1,4 +1,6 @@
-@props(['title', 'heading' => true, 'description' => 'Pakaian untuk lari, padel, dan tenis yang masih enak dilihat waktu ngopi setelahnya.', 'image' => null])
+@props(['title', 'heading' => true, 'description' => 'Pakaian untuk lari, padel, dan tenis yang masih enak dilihat waktu ngopi setelahnya.', 'image' => null, 'overlay' => false])
+{{-- overlay: header transparan di atas foto pembuka halaman --}}
+@php($hover = $overlay ? 'hover:bg-white/15' : 'hover:bg-mist')
 @php($sessions = \App\Models\Category::scheduled()->get())
 @php($cartCount = auth()->check() ? (int) auth()->user()->cartItems()->sum('quantity') : 0)
 <!DOCTYPE html>
@@ -24,44 +26,44 @@
 </head>
 <body class="flex min-h-screen flex-col">
     <a href="#isi" class="sr-only focus:not-sr-only focus:p-3">Langsung ke isi</a>
-    <header class="relative z-30 border-b border-line bg-white">
+    <header @class(['relative z-30', 'on-court -mb-16 text-white' => $overlay, 'border-b border-line bg-white' => ! $overlay])>
         <div class="wrap flex h-16 items-center gap-2">
             <a href="{{ route('home') }}" class="mr-auto flex min-h-11 items-center gap-2.5 lg:mr-8">
                 <x-logo />
             </a>
             <nav aria-label="Jadwal" class="mr-auto hidden items-center gap-1 lg:flex">
                 @foreach ($sessions as $session)
-                    <a href="{{ route('products.index', ['kategori' => $session->slug]) }}" class="flex min-h-11 items-center gap-2 rounded-lg px-3 transition-colors hover:bg-mist">
-                        @if ($session->starts_at)
+                    <a href="{{ route('products.index', ['kategori' => $session->slug]) }}" class="flex min-h-11 items-center gap-2 rounded-lg px-3 transition-colors {{ $hover }}">
+                        @if ($session->starts_at && ! $overlay)
                             <span class="clock text-lg text-court">{{ $session->starts_at }}</span>
                         @endif
                         <span class="font-medium">{{ $session->name }}</span>
                     </a>
                 @endforeach
-                <a href="{{ route('products.index') }}" class="flex min-h-11 items-center rounded-lg px-3 font-medium transition-colors hover:bg-mist">Semua</a>
+                <a href="{{ route('products.index') }}" class="flex min-h-11 items-center rounded-lg px-3 font-medium transition-colors {{ $hover }}">Semua</a>
             </nav>
-            <a href="{{ route('products.index') }}#q" class="hidden size-11 items-center justify-center rounded-lg transition-colors hover:bg-mist lg:flex" aria-label="Cari produk"><x-icon name="search" /></a>
+            <a href="{{ route('products.index') }}#q" class="hidden size-11 items-center justify-center rounded-lg transition-colors {{ $hover }} lg:flex" aria-label="Cari produk"><x-icon name="search" /></a>
             @auth
                 <details class="relative hidden lg:block">
-                    <summary class="flex min-h-11 list-none items-center gap-2 rounded-lg px-3 transition-colors hover:bg-mist">
-                        <x-icon name="user" /><span class="max-w-32 truncate font-medium">{{ auth()->user()->name }}</span><x-icon name="chevron" class="!size-4 text-muted" />
+                    <summary class="flex min-h-11 list-none items-center gap-2 rounded-lg px-3 transition-colors {{ $hover }}">
+                        <x-icon name="user" /><span class="max-w-32 truncate font-medium">{{ auth()->user()->name }}</span><x-icon name="chevron" :class="$overlay ? '!size-4' : '!size-4 text-muted'" />
                     </summary>
-                    <div class="absolute right-0 mt-2 w-52 rounded-xl bg-white p-2 shadow-[0_8px_24px_rgba(16,27,44,0.12)] ring-1 ring-line">
+                    <div class="absolute right-0 mt-2 w-52 rounded-xl bg-white text-ink p-2 shadow-[0_8px_24px_rgba(16,27,44,0.12)] ring-1 ring-line">
                         <x-account-links />
                     </div>
                 </details>
             @else
-                <a href="{{ route('login') }}" class="hidden min-h-11 items-center rounded-lg px-3 font-medium transition-colors hover:bg-mist lg:flex">Masuk</a>
+                <a href="{{ route('login') }}" class="hidden min-h-11 items-center rounded-lg px-3 font-medium transition-colors {{ $hover }} lg:flex">Masuk</a>
             @endauth
-            <a href="{{ route('cart.index') }}" class="flex min-h-11 items-center gap-2 rounded-lg px-3 font-medium transition-colors hover:bg-mist">
+            <a href="{{ route('cart.index') }}" class="flex min-h-11 items-center gap-2 rounded-lg px-3 font-medium transition-colors {{ $hover }}">
                 <x-icon name="bag" /><span class="sr-only sm:not-sr-only">Keranjang</span>
                 @if ($cartCount)
-                    <span class="min-w-6 rounded-md bg-ball px-1.5 text-center text-sm font-semibold tabular-nums">{{ $cartCount }}</span>
+                    <span class="min-w-6 rounded-md bg-ball px-1.5 text-center text-sm font-semibold text-ink tabular-nums">{{ $cartCount }}</span>
                 @endif
             </a>
             <details class="lg:hidden">
-                <summary class="flex size-11 list-none items-center justify-center rounded-lg hover:bg-mist" aria-label="Menu"><x-icon name="menu" class="!size-5" /></summary>
-                <div class="absolute inset-x-0 top-full border-b border-line bg-white px-4 pt-2 pb-5 shadow-[0_8px_24px_rgba(16,27,44,0.12)]">
+                <summary class="flex size-11 list-none items-center justify-center rounded-lg {{ $hover }}" aria-label="Menu"><x-icon name="menu" class="!size-5" /></summary>
+                <div class="absolute inset-x-0 top-full border-b border-line bg-white text-ink px-4 pt-2 pb-5 shadow-[0_8px_24px_rgba(16,27,44,0.12)]">
                     <nav aria-label="Menu">
                         @foreach ($sessions as $session)
                             <a href="{{ route('products.index', ['kategori' => $session->slug]) }}" class="flex items-baseline gap-4 border-b border-line py-3">
@@ -83,7 +85,7 @@
         </div>
     </header>
     @if (session('status'))
-        <p role="status" class="flex items-center justify-center gap-2 bg-ball px-4 py-3 text-center font-medium"><x-icon name="check" />{{ session('status') }}</p>
+        <p role="status" @class(['flex items-center justify-center gap-2 bg-ball px-4 py-3 text-center font-medium', '-order-1' => $overlay])><x-icon name="check" />{{ session('status') }}</p>
     @endif
     <main id="isi" class="w-full grow">
         @if ($heading)

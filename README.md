@@ -2,7 +2,7 @@
 
 Toko online untuk pakaian lari, padel, dan tenis yang disusun menurut jam: 16.30 lari, 17.30 lapangan, 18.30 santai. Proyek ini mencakup seluruh jalurnya, dari katalog dan pembayaran sampai admin mengirim paket.
 
-![Beranda Tempo Sore dengan lapangan padel dan jadwal sore](docs/images/beranda.png)
+![Beranda Tempo Sore dengan foto pembuka selebar layar dan jadwal sore](docs/images/beranda.png)
 
 | | |
 |---|---|
@@ -39,7 +39,7 @@ Admin melihat yang perlu dikerjakan hari ini, mencari pesanan, mencetak label ki
 
 Jam dan garis lapangan adalah ciri yang berulang di menu, katalog, dan tahap pesanan. Warna serta huruf diatur di `resources/css/app.css`, jam dan foto jadwal lewat admin, ongkos kirim dan panduan ukuran di `config/shop.php`.
 
-Merek, produk, dan fotonya fiktif. Foto di `database/seeders/foto` adalah render komputer dari [tools/foto_produk.py](tools/foto_produk.py), bukan hasil kamera. Program itu membentuk lipatan kain, jahitan, dan cahaya sore dengan numpy.
+Merek, produk, dan fotonya fiktif. Foto di `database/seeders/foto` dan `public/images` adalah render komputer dari [tools/foto_produk.py](tools/foto_produk.py), bukan hasil kamera. Program itu membentuk lipatan kain, jahitan, dan cahaya sore dengan numpy.
 
 ## Menjalankan di lokal
 
