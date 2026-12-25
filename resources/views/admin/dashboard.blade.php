@@ -15,6 +15,9 @@
                     @endif
                 </dt>
                 <dd @class(['mt-2 font-board text-4xl leading-none font-semibold tabular-nums', 'text-bad' => $status === 'refund' && $value])>{{ $value }}</dd>
+                @if (! $status && $discounts)
+                    <dd class="mt-2 text-sm text-soft tabular-nums">Sudah dikurangi potongan diskon @rupiah($discounts)</dd>
+                @endif
             </div>
         @endforeach
     </dl>

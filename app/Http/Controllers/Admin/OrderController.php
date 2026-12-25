@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Payment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -24,17 +25,18 @@ class OrderController extends Controller
     /** CSV memakai titik koma dan BOM agar langsung rapi di Excel berbahasa Indonesia. */
     public function export(Request $request): StreamedResponse
     {
-        $orders = $this->filtered($this->filters($request));
+        $orders = $this->filtered($this->filters($request))->with('items');
 
         return response()->streamDownload(function () use ($orders) {
             $file = fopen('php://output', 'w');
             fwrite($file, "\u{FEFF}");
-            fputcsv($file, ['Nomor', 'Dipesan', 'Dibayar', 'Status', 'Pembeli', 'Email', 'Penerima', 'Alamat', 'Subtotal', 'Ongkir', 'Total', 'Kurir', 'Resi'], ';', escape: '');
+            fputcsv($file, ['Nomor', 'Dipesan', 'Dibayar', 'Status', 'Pembeli', 'Email', 'Penerima', 'Alamat', 'Subtotal', 'Ongkir', 'Total', 'Kurir', 'Resi', 'Potongan diskon'], ';', escape: '');
 
             foreach ($orders->lazyByIdDesc() as $order) {
                 fputcsv($file, array_map($this->plainCell(...), [
                     $order->order_number, $order->created_at, $order->paid_at, Order::STATUSES[$order->status], $order->user->name, $order->user->email,
                     $order->recipient_name, $order->shipping_address, $order->subtotal, $order->shipping_cost, $order->total, $order->courier, $order->tracking_number,
+                    $order->items->sum(fn (OrderItem $item) => $item->discount()),
                 ]), ';', escape: '');
             }
         }, 'pesanan-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

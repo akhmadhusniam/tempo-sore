@@ -74,6 +74,7 @@ class PlaceOrder
                     'size' => $item->variant->size,
                     'color' => $item->variant->color,
                     'unit_price' => $item->variant->product->finalPrice(),
+                    'normal_price' => $item->variant->product->price,
                     'quantity' => $item->quantity,
                 ]);
                 $item->variant->moveStock(-$item->quantity, 'Pesanan masuk', $order);

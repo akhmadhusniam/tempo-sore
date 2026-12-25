@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\ProductVariant;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -15,6 +16,8 @@ class DashboardController extends Controller
     {
         return view('admin.dashboard', [
             'revenue' => Order::whereIn('status', Order::SOLD)->where('paid_at', '>=', now()->startOfMonth())->sum('total'),
+            'discounts' => (int) OrderItem::whereHas('order', fn ($order) => $order->whereIn('status', Order::SOLD)->where('paid_at', '>=', now()->startOfMonth()))
+                ->sum(DB::raw('(normal_price - unit_price) * quantity')),
             'toShip' => Order::where('status', 'paid')->count(),
             'unpaid' => Order::where('status', 'pending_payment')->count(),
             'refunds' => Order::awaitingRefund()->count(),

@@ -133,6 +133,7 @@ Sebagai admin, saya ingin melihat ringkasan agar tahu kondisi toko.
 
 - [x] Menampilkan omzet bulan ini, jumlah pesanan yang perlu dikirim, dan varian dengan stok 5 atau kurang.
 - [x] Omzet hanya menghitung pesanan `paid`, `shipped`, dan `completed`.
+- [x] Total potongan diskon bulan ini tampil di bawah omzet, dan per pesanan di CSV.
 
 - [x] Menampilkan penjualan harian dan produk terlaris 30 hari terakhir.
 

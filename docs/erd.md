@@ -127,7 +127,8 @@ erDiagram
         string sku "salinan"
         string size "salinan"
         string color "salinan"
-        int unit_price "salinan"
+        int unit_price "salinan, harga yang dibayar"
+        int normal_price "nullable, salinan harga sebelum diskon"
         int quantity "unsigned"
     }
     payments {

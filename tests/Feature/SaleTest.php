@@ -71,6 +71,31 @@ class SaleTest extends ShopTestCase
         $this->assertSame([160000, 175000, 80000], [$order->subtotal, $order->total, $order->items()->sole()->unit_price]);
     }
 
+    public function test_report_counts_discounts_of_paid_orders_this_month(): void
+    {
+        $this->travelTo('2026-12-11 12:00');
+        $sale = $this->variant(stock: 10, product: self::SALE);
+        $buy = function (array $order) use ($sale) {
+            $user = $this->buyer();
+            $user->cartItems()->create(['product_variant_id' => $this->variant()->id, 'quantity' => 1]);
+            $user->cartItems()->create(['product_variant_id' => $sale->id, 'quantity' => 2]);
+            $this->actingAs($user)->post(route('checkout'), ['address_id' => $user->addresses()->sole()->id, 'total' => 275000])->assertSessionHasNoErrors();
+            $user->orders()->sole()->update($order);
+
+            return $user->orders()->sole();
+        };
+        $paid = $buy(['status' => 'paid', 'paid_at' => now()]);
+        $buy([]);
+        $buy(['status' => 'completed', 'paid_at' => now()->subMonth()]);
+        $buy(['status' => 'paid', 'paid_at' => now()])->items()->update(['normal_price' => null]);
+
+        // Harga produk yang berubah kemudian tidak mengubah laporan.
+        $sale->product->update(['price' => 500000]);
+        $this->actingAs($this->admin())->get(route('admin.dashboard'))->assertViewHas('discounts', 40000)->assertSee('potongan diskon Rp40.000');
+        $csv = $this->get(route('admin.orders.export', ['q' => $paid->order_number]))->streamedContent();
+        $this->assertStringEndsWith(';40000', trim($csv));
+    }
+
     public function test_admin_sets_and_clears_sale(): void
     {
         $product = $this->variant()->product;
