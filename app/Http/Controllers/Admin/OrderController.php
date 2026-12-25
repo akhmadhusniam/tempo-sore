@@ -89,9 +89,13 @@ class OrderController extends Controller
 
     public function refunded(Order $order): RedirectResponse
     {
-        return $order->needsRefund() && $order->payment()->whereIn('status', Payment::RECEIVED)->update(['status' => 'refund'])
-            ? back()->with('status', 'Dana ditandai sudah dikembalikan.')
-            : back()->withErrors('Pesanan ini tidak menunggu pengembalian dana.');
+        if (! $order->needsRefund() || ! $order->payment()->whereIn('status', Payment::RECEIVED)->update(['status' => 'refund'])) {
+            return back()->withErrors('Pesanan ini tidak menunggu pengembalian dana.');
+        }
+
+        $order->load('payment')->notifyBuyer();
+
+        return back()->with('status', 'Dana ditandai sudah dikembalikan dan pembeli dikabari lewat email.');
     }
 
     private function filters(Request $request): array

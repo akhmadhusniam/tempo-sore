@@ -41,6 +41,7 @@ return [
         'price' => 'harga',
         'shipping_cost' => 'ongkos kirim',
         'payment_hours' => 'batas waktu bayar',
+        'exchange_days' => 'batas penukaran',
         'sale_price' => 'harga diskon',
         'sale_starts_on' => 'tanggal mulai diskon',
         'sale_ends_on' => 'tanggal selesai diskon',

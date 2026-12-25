@@ -1,0 +1,1 @@
+<x-trouble code="500" title="Ada yang salah di pihak kami">Kesalahannya sudah tercatat. Coba lagi beberapa menit lagi. Jika baru saja membayar, periksa halaman pesanan dulu sebelum membayar lagi.</x-trouble>

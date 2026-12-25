@@ -31,8 +31,8 @@ class MidtransWebhookController extends Controller
         $data = $validator->validated();
         abort_unless($midtrans->validSignature($data), 403);
 
-        // Pesanan yang baru menerima uang, termasuk yang sudah telanjur ditutup.
-        $funded = DB::transaction(function () use ($data) {
+        // Pesanan yang uangnya baru masuk atau baru dikembalikan.
+        $changed = DB::transaction(function () use ($data) {
             $order = Order::where('order_number', $data['order_id'])->lockForUpdate()->firstOrFail();
 
             if ((float) $data['gross_amount'] !== (float) $order->total) {
@@ -61,6 +61,7 @@ class MidtransWebhookController extends Controller
                 return null;
             }
 
+            $owed = $order->needsRefund();
             $order->payment()->updateOrCreate([], [
                 'transaction_id' => $data['transaction_id'] ?? null,
                 'payment_type' => $data['payment_type'] ?? null,
@@ -74,6 +75,10 @@ class MidtransWebhookController extends Controller
                 return $paid || (! $received && $order->needsRefund()) ? $order : null;
             }
 
+            if ($status === 'refund') {
+                return $owed ? $order->load('payment') : null;
+            }
+
             match ($status) {
                 'expire' => $order->release('expired'),
                 'cancel' => $order->release('cancelled'),
@@ -83,9 +88,10 @@ class MidtransWebhookController extends Controller
             return null;
         }, 3);
 
-        if ($funded) {
-            $funded->notifyBuyer();
-            User::notifyAdmins(new OrderPaid($funded));
+        $changed?->notifyBuyer();
+
+        if ($changed && $changed->payment->status !== 'refund') {
+            User::notifyAdmins(new OrderPaid($changed));
         }
 
         return response()->noContent(200);

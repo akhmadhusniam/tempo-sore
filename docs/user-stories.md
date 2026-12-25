@@ -125,7 +125,7 @@ Sebagai admin, saya ingin memproses pesanan agar barang sampai ke pembeli.
 - [x] Hanya pesanan `paid` yang bisa dikirim; kurir dan nomor resi wajib diisi.
 - [x] Admin bisa menyelesaikan pesanan `shipped`.
 - [x] Admin bisa membatalkan pesanan `paid`; stok kembali, pembeli dikabari, dan pesanan ditandai perlu refund.
-- [x] Tanda refund hilang setelah Midtrans atau admin menyatakan dana kembali.
+- [x] Tanda refund hilang setelah Midtrans atau admin menyatakan dana kembali, dan pembeli dikabari sekali.
 - [x] Perubahan status di luar alur di bawah ditolak.
 
 ### US-11 Ringkasan penjualan
@@ -156,7 +156,7 @@ Sebagai admin, saya ingin tahu kenapa stok berubah agar selisih bisa ditelusuri.
 - [x] Pesanan, pembatalan, dan penyesuaian tercatat dengan stok akhirnya.
 
 ### US-19 Pengaturan toko
-Sebagai admin, saya ingin mengubah ongkos kirim dan batas waktu bayar tanpa menyentuh kode.
+Sebagai admin, saya ingin mengubah ongkos kirim, batas waktu bayar, dan batas penukaran tanpa menyentuh kode.
 
 - [x] Perubahan berlaku untuk pesanan berikutnya; pesanan lama tidak berubah.
 - [x] Pembeli yang masih melihat ongkos kirim lama diminta memeriksa ulang totalnya.

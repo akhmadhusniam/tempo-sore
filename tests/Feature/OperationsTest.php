@@ -158,6 +158,17 @@ class OperationsTest extends ShopTestCase
         $this->get(route('products.show', $product))->assertSee('Katun 220 gsm')->assertSee('Lebar dada')->assertDontSee('</script><b>x', false);
     }
 
+    public function test_error_pages_work_without_a_database(): void
+    {
+        $database = config('database.default');
+        config(['app.debug' => false, 'database.default' => 'mati']);
+        $response = $this->get(route('home'));
+        config(['database.default' => $database]);
+
+        $response->assertStatus(500)->assertSee('Ada yang salah di pihak kami');
+        $this->assertStringContainsString('Toko sedang dirapikan', view('errors.503')->render());
+    }
+
     public function test_test_mode_notice_disappears_in_production(): void
     {
         $order = $this->order($this->buyer(), $this->variant());

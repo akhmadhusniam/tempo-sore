@@ -34,6 +34,7 @@
             @if ($session->photo)
                 <div class="on-court relative mb-8 overflow-hidden rounded-2xl bg-[#1b5695] text-white">
                     <img src="{{ $session->photoUrl() }}" alt="Padanan {{ $session->name }} di lapangan" loading="lazy" width="2000" height="800" class="aspect-[5/4] w-full object-cover object-[76%_50%] sm:aspect-[5/2]">
+                    <div class="absolute inset-y-0 left-0 w-3/5 bg-linear-to-r from-court-deep/90 via-court-deep/65 to-transparent max-sm:hidden"></div>
                     <div class="p-5 sm:absolute sm:inset-y-0 sm:left-0 sm:flex sm:w-[38%] sm:flex-col sm:justify-center sm:p-8 lg:p-12">
                         <h2 id="judul-{{ $session->slug }}" class="text-5xl lg:text-6xl"><span class="clock block text-6xl text-ball lg:text-8xl">{{ $session->starts_at }}</span> {{ $session->name }}</h2>
                         <p class="mt-3 text-white/90 lg:text-lg">{{ $session->tagline }}</p>

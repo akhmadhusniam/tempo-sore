@@ -127,8 +127,28 @@ class OrderTest extends ShopTestCase
         $this->post(route('admin.orders.refunded', $order))->assertSessionHasNoErrors();
         $this->post(route('admin.orders.refunded', $order))->assertSessionHasErrors();
         $this->webhook($order, 'settlement')->assertOk();
+        $this->webhook($order, 'refund')->assertOk();
         $this->assertFalse($order->fresh()->needsRefund());
+        // Sekali saat dibatalkan, sekali saat dana kembali.
+        Notification::assertSentToTimes($user, OrderUpdated::class, 2);
+        $this->assertStringContainsString('Dana Anda sudah dikembalikan', (new OrderUpdated($order->fresh()))->toMail()->subject);
         $this->actingAs($user)->get(route('orders.show', $order))->assertSee('dana Anda sudah dikembalikan');
+    }
+
+    public function test_refund_from_midtrans_tells_only_the_buyer_once(): void
+    {
+        $admin = $this->admin();
+        $order = $this->order($user = $this->buyer(), $this->variant());
+        $this->webhook($order, 'settlement');
+        $order->fresh()->release('cancelled', 'paid');
+        Notification::fake();
+
+        $this->webhook($order, 'refund')->assertOk();
+        $this->webhook($order, 'refund')->assertOk();
+
+        Notification::assertSentToTimes($user, OrderUpdated::class, 1);
+        Notification::assertNotSentTo($admin, OrderPaid::class);
+        $this->assertFalse($order->fresh()->needsRefund());
     }
 
     public function test_shipped_order_cannot_be_cancelled(): void

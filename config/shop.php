@@ -1,7 +1,7 @@
 <?php
 
 return [
-    // Nilai bawaan. Ongkos kirim dan batas bayar bisa diganti di Admin > Pengaturan.
+    // Nilai bawaan. Ongkos kirim, batas bayar, dan batas penukaran bisa diganti di Admin > Pengaturan.
     'shipping_cost' => 15000,
     'payment_hours' => 24,
     'low_stock' => 5,
