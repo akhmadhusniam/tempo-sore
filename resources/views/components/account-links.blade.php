@@ -4,6 +4,7 @@
 @endcan
 <a href="{{ route('orders.index') }}" class="{{ $row }}">Pesanan</a>
 <a href="{{ route('addresses.index') }}" class="{{ $row }}">Alamat</a>
+<a href="{{ route('account') }}" class="{{ $row }}">Akun</a>
 <form method="POST" action="{{ route('logout') }}">
     @csrf
     <button class="{{ $row }}">Keluar</button>

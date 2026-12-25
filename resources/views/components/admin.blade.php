@@ -28,6 +28,7 @@
             </nav>
             <div class="flex gap-1 max-lg:absolute max-lg:top-3 max-lg:right-3 lg:mt-auto lg:flex-col">
                 <a href="{{ route('home') }}" class="flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-soft transition-colors hover:bg-page"><x-icon name="store" /><span class="max-sm:sr-only">Lihat toko</span></a>
+                <a href="{{ route('account') }}" class="flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-soft transition-colors hover:bg-page"><x-icon name="user" /><span class="max-sm:sr-only">Akun</span></a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button class="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-soft transition-colors hover:bg-page"><x-icon name="logout" />Keluar</button>

@@ -28,6 +28,13 @@ Sebagai pembeli, saya ingin mengatur ulang password lewat email agar bisa masuk 
 - [x] Tautan berlaku 60 menit dan hanya bisa dipakai sekali.
 - [x] Setelah password diganti, sesi di perangkat lain berakhir.
 
+### US-20 Mengubah akun
+Sebagai pengguna yang sudah masuk, saya ingin mengganti nama dan password sendiri.
+
+- [x] Password baru hanya diterima jika password sekarang benar; percobaannya dibatasi.
+- [x] Password admin minimal 12 karakter, pembeli minimal 8.
+- [x] Setelah password diganti, sesi di perangkat lain berakhir.
+
 ### US-13 Verifikasi email
 Sebagai pemilik toko, saya ingin email pembeli terverifikasi agar kabar pesanan sampai.
 

@@ -23,10 +23,13 @@ return [
     'min' => ['string' => ':Attribute minimal :min karakter.', 'numeric' => ':Attribute minimal :min.'],
     'max' => ['string' => ':Attribute maksimal :max karakter.', 'numeric' => ':Attribute maksimal :max.', 'file' => ':Attribute maksimal :max KB.'],
 
+    'current_password' => 'Password sekarang salah.',
+
     'attributes' => [
         'name' => 'nama',
         'email' => 'email',
         'password' => 'password',
+        'current_password' => 'password sekarang',
         'recipient_name' => 'nama penerima',
         'phone' => 'nomor HP',
         'street' => 'alamat jalan',

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
@@ -42,6 +43,10 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
+
+    Route::view('/akun', 'account')->name('account');
+    Route::patch('/akun', [AccountController::class, 'update']);
+    Route::put('/akun/password', [AccountController::class, 'password'])->middleware('throttle:6,1')->name('account.password');
 
     Route::get('/verifikasi-email', [EmailVerificationController::class, 'notice'])->name('verification.notice');
     Route::middleware('throttle:6,1')->group(function () {
