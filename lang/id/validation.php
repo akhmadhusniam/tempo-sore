@@ -39,6 +39,8 @@ return [
         'quantity' => 'jumlah',
         'category_id' => 'kategori',
         'price' => 'harga',
+        'shipping_cost' => 'ongkos kirim',
+        'payment_hours' => 'batas waktu bayar',
         'sale_price' => 'harga diskon',
         'sale_starts_on' => 'tanggal mulai diskon',
         'sale_ends_on' => 'tanggal selesai diskon',

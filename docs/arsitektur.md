@@ -42,7 +42,7 @@ sequenceDiagram
 ## Keputusan
 
 ### Stok berkurang saat checkout, bukan saat dibayar
-Pembeli yang sedang membayar tidak boleh kehilangan barangnya. Risikonya, stok tertahan oleh pesanan yang tidak dibayar, jadi pesanan ditutup otomatis setelah 24 jam dan stoknya kembali.
+Pembeli yang sedang membayar tidak boleh kehilangan barangnya. Risikonya, stok tertahan oleh pesanan yang tidak dibayar, jadi pesanan ditutup otomatis setelah batas waktu bayar (bawaan 24 jam) dan stoknya kembali.
 
 ### Status hanya berpindah jika status lamanya masih cocok
 `Order::transition()` memperbarui baris dengan syarat status lama. Dua permintaan bersamaan, misalnya klik ganda atau webhook berulang, hanya bisa berhasil sekali. Pengembalian stok dan email mengikuti hasil perpindahan itu, sehingga juga terjadi sekali.

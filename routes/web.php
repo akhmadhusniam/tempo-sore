@@ -98,6 +98,8 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
     Route::get('/pelanggan', [Admin\CustomerController::class, 'index'])->name('customers.index');
     Route::get('/pelanggan/{customer}', [Admin\CustomerController::class, 'show'])->whereNumber('customer')->name('customers.show');
     Route::get('/stok', Admin\StockController::class)->name('stock.index');
+    Route::get('/pengaturan', [Admin\SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('/pengaturan', [Admin\SettingController::class, 'update'])->name('settings.update');
     Route::get('/pesan', [Admin\MessageController::class, 'index'])->name('messages.index');
     Route::patch('/pesan/{message}', [Admin\MessageController::class, 'update'])->name('messages.update');
 });

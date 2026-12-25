@@ -80,7 +80,7 @@ Sebagai pembeli, saya ingin membuat pesanan dari keranjang agar barang bisa diba
 > Sudah diuji dengan tes otomatis. Belum dicoba dengan akun Midtrans Sandbox sungguhan.
 Sebagai pembeli, saya ingin membayar lewat Midtrans agar pesanan diproses.
 
-- [x] Pesanan yang belum dibayar bisa dibuka dan dibayar lagi sebelum batas waktu 24 jam.
+- [x] Pesanan yang belum dibayar bisa dibuka dan dibayar lagi sebelum batas waktu bayar.
 - [x] Jika Midtrans gagal dihubungi, pesanan tetap ada dan pembayaran bisa dicoba lagi.
 - [x] Status dibayar hanya berasal dari webhook dengan signature dan nominal yang cocok, bukan dari halaman redirect.
 - [x] Webhook yang sama terkirim dua kali tidak mengubah data dua kali.
@@ -155,6 +155,12 @@ Sebagai admin, saya ingin tahu kenapa stok berubah agar selisih bisa ditelusuri.
 
 - [x] Pesanan, pembatalan, dan penyesuaian tercatat dengan stok akhirnya.
 
+### US-19 Pengaturan toko
+Sebagai admin, saya ingin mengubah ongkos kirim dan batas waktu bayar tanpa menyentuh kode.
+
+- [x] Perubahan berlaku untuk pesanan berikutnya; pesanan lama tidak berubah.
+- [x] Pembeli yang masih melihat ongkos kirim lama diminta memeriksa ulang totalnya.
+
 ## Alur status pesanan
 
 ```mermaid
@@ -162,7 +168,7 @@ stateDiagram-v2
     [*] --> pending_payment: checkout, stok dikurangi
     pending_payment --> paid: webhook valid
     pending_payment --> cancelled: dibatalkan pembeli, stok kembali
-    pending_payment --> expired: lewat 24 jam, stok kembali
+    pending_payment --> expired: lewat batas bayar, stok kembali
     paid --> shipped: admin mengisi resi
     paid --> cancelled: dibatalkan admin, stok kembali, dana dikembalikan
     shipped --> completed: pembeli atau admin konfirmasi

@@ -139,6 +139,10 @@ erDiagram
         string status "status dari Midtrans"
         bigint gross_amount "unsigned"
     }
+    settings {
+        string key PK "nama di config/shop.php"
+        int value "unsigned"
+    }
 ```
 
 ## Constraint dan index tambahan
@@ -157,6 +161,6 @@ erDiagram
 - **Harga ada di produk**, sama untuk semua varian. Jika nanti ukuran besar lebih mahal, pindahkan ke varian.
 - **Uang disimpan sebagai bilangan bulat rupiah**, bukan `float`, agar tidak ada selisih pembulatan.
 - **Pesanan menyimpan salinan** alamat, nama produk, dan harga, agar riwayat tidak berubah saat data asal diedit.
-- **Stok dikurangi saat checkout** dan dikembalikan saat batal/kedaluwarsa. Pengembalian hanya dilakukan bersama perubahan status dari `pending_payment`, dengan baris pesanan dikunci, sehingga terjadi tepat satu kali.
+- **Stok dikurangi saat checkout** dan dikembalikan saat batal/kedaluwarsa. Pengembalian hanya dilakukan bersama perubahan status dari `pending_payment`, atau dari `paid` saat admin membatalkan, sehingga terjadi tepat satu kali.
 - **`orders.order_number` dipakai sebagai `order_id` Midtrans.** Satu pesanan punya satu baris pembayaran, dibuat setelah Midtrans memberi alamat halaman bayar.
 - **"Perlu refund" tidak butuh kolom sendiri**: pesanan `cancelled`/`expired` dengan pembayaran berstatus `settlement` atau `capture`. Setelah dana kembali, status pembayaran menjadi `refund`.

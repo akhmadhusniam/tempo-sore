@@ -15,7 +15,7 @@
         <div class="flex flex-col p-3 lg:sticky lg:top-0 lg:h-screen lg:p-4">
             <a href="{{ route('admin.dashboard') }}" class="flex min-h-11 items-center gap-2.5 px-2"><x-logo /></a>
             <nav aria-label="Admin" class="mt-2 flex gap-1 overflow-x-auto lg:mt-6 lg:flex-col">
-                @foreach (['dashboard' => ['Ringkasan', 'chart'], 'orders.index' => ['Pesanan', 'receipt'], 'products.index' => ['Produk', 'shirt'], 'stock.index' => ['Riwayat stok', 'box'], 'categories.index' => ['Jadwal', 'clock'], 'customers.index' => ['Pelanggan', 'user'], 'messages.index' => ['Pesan', 'mail']] as $route => [$label, $icon])
+                @foreach (['dashboard' => ['Ringkasan', 'chart'], 'orders.index' => ['Pesanan', 'receipt'], 'products.index' => ['Produk', 'shirt'], 'stock.index' => ['Riwayat stok', 'box'], 'categories.index' => ['Jadwal', 'clock'], 'customers.index' => ['Pelanggan', 'user'], 'messages.index' => ['Pesan', 'mail'], 'settings.edit' => ['Pengaturan', 'sliders']] as $route => [$label, $icon])
                     <a href="{{ route("admin.$route") }}"
                         @if (request()->routeIs('admin.'.str_replace('index', '*', $route))) aria-current="page" @endif
                         class="flex min-h-10 shrink-0 items-center gap-2.5 rounded-lg px-3 text-soft transition-colors hover:bg-page aria-[current]:bg-mist aria-[current]:font-medium aria-[current]:text-ink">
