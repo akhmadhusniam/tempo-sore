@@ -21,9 +21,9 @@
             <span class="absolute top-3 left-3 rounded-md bg-ink px-2 py-1 text-sm font-medium text-white">Stok habis</span>
         @endif
     </span>
-    <span class="mt-3 flex justify-between gap-x-4 max-sm:flex-col sm:items-baseline">
+    <span @class(['mt-3 flex justify-between gap-x-4 max-sm:flex-col sm:items-baseline', 'sm:flex-wrap' => $product->onSale()])>
         <span class="truncate font-medium underline-offset-4 group-hover:underline">{{ $product->name }}</span>
-        <span class="text-soft tabular-nums">@rupiah($product->price)</span>
+        <x-price :$product class="text-soft" />
     </span>
     @if ($images->pluck('color')->filter()->isNotEmpty())
         <span class="text-sm text-muted">{{ $images->pluck('color')->filter()->unique()->join(', ') }}</span>

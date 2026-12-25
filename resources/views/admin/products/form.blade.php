@@ -19,6 +19,11 @@
                 </select>
             </div>
             <x-field name="price" label="Harga (rupiah, tanpa titik)" type="number" min="0" :value="$product->price" />
+            <div class="grid gap-5 sm:col-span-2 sm:grid-cols-3">
+                <x-field name="sale_price" label="Harga diskon" type="number" min="1" :value="$product->sale_price" :required="false" hint="Kosongkan jika tidak ada diskon" />
+                <x-field name="sale_starts_on" label="Diskon mulai" type="date" :value="$product->sale_starts_on" :required="false" hint="Kosong: langsung berlaku" />
+                <x-field name="sale_ends_on" label="Diskon selesai" type="date" :value="$product->sale_ends_on" :required="false" hint="Kosong: tanpa batas" />
+            </div>
             <div class="sm:col-span-2">
                 <label for="description" class="mb-1.5 block font-medium">Deskripsi</label>
                 <textarea id="description" name="description" rows="4" maxlength="5000" required class="input">{{ old('description', $product->description) }}</textarea>

@@ -49,6 +49,7 @@ Sebagai pengunjung, saya ingin mencari dan memfilter produk agar cepat menemukan
 ### US-04 Detail produk
 Sebagai pengunjung, saya ingin melihat foto, harga, ukuran, warna, dan stok agar yakin memilih.
 
+- [x] Selama diskon, harga normal dicoret dan tanggal berakhirnya tampil.
 - [x] Stok tampil sesuai kombinasi ukuran dan warna yang dipilih.
 - [x] Varian yang habis tidak bisa dimasukkan ke keranjang.
 - [x] Produk nonaktif menghasilkan 404.
@@ -113,6 +114,7 @@ Sebagai admin, saya ingin mengelola kategori, produk, varian, foto, dan stok aga
 - [x] Semua halaman admin menolak selain admin dengan 403.
 - [x] SKU unik; kombinasi ukuran dan warna unik dalam satu produk.
 - [x] Harga dan stok tidak boleh negatif.
+- [x] Harga diskon lebih rendah dari harga normal, lalu mulai dan berakhir sendiri sesuai tanggal.
 - [x] Upload hanya JPG, PNG, atau WebP, maksimal 2 MB.
 - [x] Produk dan varian dinonaktifkan, bukan dihapus. Kategori yang masih berisi produk tidak bisa dihapus.
 

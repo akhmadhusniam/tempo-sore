@@ -29,6 +29,6 @@ class CartItem extends Model
 
     public function total(): int
     {
-        return $this->variant->product->price * $this->quantity;
+        return $this->variant->product->finalPrice() * $this->quantity;
     }
 }

@@ -12,11 +12,11 @@ use Illuminate\View\View;
 
 class CatalogController extends Controller
 {
-    /** nilai di alamat => [label, urutan] */
+    /** nilai di alamat => [label, arah urutan harga] */
     public const SORTS = [
-        'terbaru' => ['Terbaru', ['created_at', 'desc']],
-        'termurah' => ['Harga terendah', ['price', 'asc']],
-        'termahal' => ['Harga tertinggi', ['price', 'desc']],
+        'terbaru' => ['Terbaru', null],
+        'termurah' => ['Harga terendah', 'asc'],
+        'termahal' => ['Harga tertinggi', 'desc'],
     ];
 
     public function home(): View
@@ -48,7 +48,9 @@ class CatalogController extends Controller
                 ->when($category, fn ($query) => $query->whereRelation('category', 'slug', $category))
                 ->when($size, fn ($query) => $query->whereHas('variants', fn ($variant) => $variant->where('is_active', true)->where('size', $size)->where('stock', '>', 0)))
                 ->with('images')->withSum($this->sellable(), 'stock')
-                ->orderBy(...self::SORTS[$sort][1] ?? ['id'])->orderBy('id')->paginate(9)->withQueryString(),
+                ->when($sort === 'terbaru', fn ($query) => $query->latest())
+                ->when(self::SORTS[$sort][1] ?? null, fn ($query, $direction) => $query->orderByFinalPrice($direction))
+                ->orderBy('id')->paginate(9)->withQueryString(),
             'categories' => Category::scheduled()->get(),
             'sizes' => ProductVariant::where('is_active', true)->groupBy('size')->orderByRaw('min(id)')->pluck('size'),
             'search' => $search,

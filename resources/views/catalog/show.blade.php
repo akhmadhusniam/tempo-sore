@@ -3,7 +3,9 @@
     <script type="application/ld+json">{!! json_encode([
         '@context' => 'https://schema.org', '@type' => 'Product', 'name' => $product->name, 'description' => $product->description,
         'image' => $product->images->map->url(), 'material' => $product->material, 'brand' => ['@type' => 'Brand', 'name' => config('app.name')],
-        'offers' => ['@type' => 'Offer', 'price' => $product->price, 'priceCurrency' => 'IDR', 'url' => route('products.show', $product),
+        'offers' => ['@type' => 'Offer', 'price' => $product->finalPrice(), 'priceCurrency' => 'IDR',
+            ...($product->onSale() && $product->sale_ends_on ? ['priceValidUntil' => $product->sale_ends_on] : []),
+            'url' => route('products.show', $product),
             'availability' => 'https://schema.org/'.($colors->flatten()->sum('stock') ? 'InStock' : 'OutOfStock')],
     ], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     @php($available = $colors->flatten()->contains(fn ($variant) => $variant->stock > 0))
@@ -25,7 +27,10 @@
                 <span class="clock text-xl text-court">{{ $product->category->starts_at }}</span>{{ $product->category->name }}
             </a>
             <h1 class="mt-1 text-5xl sm:text-6xl">{{ $product->name }}</h1>
-            <p class="mt-4 text-2xl tabular-nums">@rupiah($product->price)</p>
+            <p class="mt-4 text-2xl"><x-price :$product /></p>
+            @if ($product->onSale() && $product->sale_ends_on)
+                <p class="mt-1 text-soft">Harga diskon sampai {{ \Illuminate\Support\Carbon::parse($product->sale_ends_on)->translatedFormat('j F Y') }}</p>
+            @endif
             <p class="mt-5 mb-8 max-w-prose whitespace-pre-line text-soft">{{ $product->description }}</p>
 
             <form method="POST" action="{{ route('cart.store') }}" class="max-sm:contents">
@@ -93,7 +98,7 @@
                 @if ($available)
                     {{-- Di ponsel bar ini menempel di bawah layar sejak halaman dibuka. --}}
                     <div class="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-end gap-x-3 gap-y-2 border-t border-line bg-page px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:p-0">
-                        <p class="flex w-full justify-between gap-4 font-medium sm:hidden"><span class="truncate">{{ $product->name }}</span><span class="tabular-nums">@rupiah($product->price)</span></p>
+                        <p class="flex w-full justify-between gap-4 font-medium sm:hidden"><span class="truncate">{{ $product->name }}</span><x-price :$product class="shrink-0" /></p>
                         <div class="w-20">
                             <label for="quantity" class="mb-1 block text-sm font-medium max-sm:sr-only">Jumlah</label>
                             <input id="quantity" name="quantity" type="number" min="1" value="{{ old('quantity', 1) }}" required class="input">

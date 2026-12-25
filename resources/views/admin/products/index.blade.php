@@ -14,7 +14,7 @@
                         <td>{{ $product->category->name }}</td>
                         <td @class(['text-muted' => ! $product->is_active])>{{ $product->is_active ? 'Aktif' : 'Nonaktif' }}</td>
                         <td class="num">{{ (int) $product->variants_sum_stock }}</td>
-                        <td class="num">@rupiah($product->price)</td>
+                        <td class="num"><x-price :$product /></td>
                     </tr>
                 @endforeach
             </tbody>

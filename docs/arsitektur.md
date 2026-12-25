@@ -52,6 +52,9 @@ Pembeli yang sedang membayar tidak boleh kehilangan barangnya. Risikonya, stok t
 ### Pesanan menyalin nama, harga, dan alamat
 Mengubah produk atau alamat setelahnya tidak mengubah pesanan lama.
 
+### Diskon dihitung saat dibaca
+`Product::finalPrice()` membandingkan tanggal diskon dengan hari ini, jadi diskon mulai dan berakhir tanpa tugas terjadwal. Jika diskon berakhir saat pembeli berada di checkout, totalnya tidak cocok lagi dan pembeli diminta memeriksa ulang.
+
 ### Email yang gagal tidak menggagalkan pesanan
 Email dikirim setelah transaksi selesai. Kesalahannya dicatat di log. Saat ini email dikirim langsung tanpa antrean; jika volume naik, `OrderUpdated` bisa dipindah ke antrean.
 

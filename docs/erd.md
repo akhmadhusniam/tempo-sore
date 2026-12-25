@@ -52,6 +52,9 @@ erDiagram
         string slug UK
         text description
         int price "unsigned, rupiah"
+        int sale_price "nullable, lebih rendah dari price"
+        date sale_starts_on "nullable"
+        date sale_ends_on "nullable, termasuk hari itu"
         boolean is_active
         string material "nullable"
         string fit "nullable"
